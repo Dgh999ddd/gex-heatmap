@@ -1,9 +1,8 @@
 name: Yahoo Atlas candles
 on:
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/atlas-yahoo.yml']
-    branches: [main]
+  schedule:
+    - cron: '2,17,32,47 13-21 * * 1-5'
 permissions:
   contents: write
 concurrency: atlas-yahoo
