@@ -165,7 +165,7 @@ table.levels td:last-child{text-align:right;color:var(--ink);font-variant-numeri
 .layout{max-width:none;grid-template-columns:218px minmax(0,1fr)}.main{padding:14px}.side{padding:18px 14px;background:white;top:58px;height:calc(100vh - 58px)}.symrow.active{background:#f1edff}
 .symhead{margin:0 0 10px}.stats{background:white;padding:12px 14px;border:1px solid var(--line);border-radius:9px;gap:10px;margin-bottom:12px}.stat .val{font:600 19px/1.4 system-ui;letter-spacing:-.5px}.stat .lab{letter-spacing:0;font-size:11px}.stat .sub{font-size:10px}
 .main section,.pane{background:white;padding:12px;border-radius:10px;border:1px solid var(--line);min-width:0}
-.toolbar{margin:0 0 8px;gap:6px;flex-wrap:wrap}.seg{gap:20px;background:#f0f2f7;padding:3px;border-radius:7px;display:inline-flex}.unit,.detail{margin:6px 0;font-size:12px;padding:5px 0}
+.toolbar{margin:0 0 8px;gap:6px;flex-wrap:wrap}.seg{gap:2px;background:#f0f2f7;padding:3px;border-radius:7px;display:inline-flex}.unit,.detail{margin:6px 0;font-size:12px;padding:5px 0}
 .spectrum{display:inline-block;width:110px;height:6px;border-radius:9px;background:linear-gradient(90deg,#2f6f8f,#f7f7f7 50%,#5f8f4e)}
 .heatwrap{overflow:auto;max-height:68vh}table.heat{border-spacing:0;min-width:var(--gridmin,360px)}table.heat thead th{position:sticky;top:0;background:#f8f9fc;color:#48526b;z-index:2;font:600 11px system-ui;padding:7px}
 table.heat td.cell,table.heat td.strike,.stripe{font:12px/21px Consolas,monospace;height:21px;text-align:right;padding:0 7px;letter-spacing:0}
@@ -218,7 +218,8 @@ body.atlasOn .main{padding:8px}
 .axhead,.axkey{padding:8px 10px;font-size:12px;color:#536377}.axhead b{font-size:14px;color:#182b40}.axkey{padding-top:0;font-size:11px}.axrows{position:relative;overflow:auto;height:clamp(330px,calc(100vh - 220px),900px);scrollbar-width:thin}
 .axright .axnode{display:grid;grid-template-columns:35% 65%;gap:0;padding:0;border:0;border-radius:0;background:white;color:#28394d;text-align:right;font:12px/25px Consolas,monospace}
 .axnode b,.axnode strong{padding-right:8px;white-space:nowrap}.axnode .atspot{background:#233249;color:white}.axright .axnode:is(:hover,[aria-pressed=true]){outline:2px solid #172b40;outline-offset:-2px}.axnode strong{font-weight:600}
-.ax .pin{background:#1a2030;color:white}.axleft{position:relative}.ax .triple{grid-template-columns:repeat(3,minmax(0,1fr))}</style>
+.ax .pin{background:#1a2030;color:white}.axleft{position:relative}.ax .triple{grid-template-columns:repeat(3,minmax(0,1fr))}.ax>.axbar{overflow:visible;position:relative;z-index:10;gap:7px}.axmenu{position:relative;display:inline-block}.axmenu summary,.axpop button,.axpop label,#retryY{cursor:pointer;font:13px system-ui;color:#22324a;border:0;background:white;padding:7px 11px;border-radius:5px;list-style:none}.axmenu summary{font-weight:600;background:#f4f6fa}.axmenu[open] summary,.axmenu summary:hover,.axpop button:hover,.axpop label:hover,.axpop button[aria-pressed=true]{background:#edf2fa;color:#1e528f}
+.axpop{position:absolute;top:calc(100% + 7px);left:0;background:white;padding:7px;border:1px solid #e3e7ee;border-radius:10px;box-shadow:0 10px 32px #1a2d4c24;width:210px;max-height:63vh;overflow:auto;z-index:50}.axpop small{display:block;color:#78859b;padding:8px 10px;font-size:11px}.tfRow,.axpop label{display:flex;align-items:center;gap:8px}.tfRow button:first-child{flex:1;text-align:left}.tfRow button[data-star]{color:#c58715;font-size:16px;padding:4px 9px}.axpop i{width:13px;height:3px}.axpop input{accent-color:#2f6f8f}.axfoot{flex-wrap:wrap}.axfoot #retryY{color:#2f6f8f;padding:2px 4px;font-size:11px}.ax #chart{cursor:crosshair}.ax #readout{font-variant-numeric:tabular-nums}.axmenu summary::-webkit-details-marker{display:none}</style>
 </head>
 <body>
 <header class="topbar">
@@ -247,7 +248,7 @@ body.atlasOn .main{padding:8px}
 var DATA_URL="https://dgh999ddd.github.io/gex-heatmap/data.json";
 var FALLBACK={"meta":{"updated_at_beijing":"2026-12-15 16:03","updated_at_utc":"2026-12-15 08:03","delay_minutes":15,"source":"CBOE delayed quotes (~15 min delay); SPX flip/walls: gammaflip.io daily levels; SPX heat grid: SPY chain scaled (strike x10); OI end-of-day","live":["SPX","MU","QQQ","SPY","SOXX","NVDA","ANT","SPCX"],"mode":"daily","errors":[]},"universe":[{"grp":1,"live":true,"name":"Nasdaq-100 ETF","symbol":"QQQ","spot":635.0,"chg":-1.3691,"net":-1063599.2,"asOf":"2026-12-15 01:05:01"},{"grp":1,"live":true,"name":"S&P 500 ETF","symbol":"SPY","spot":700.2,"chg":-1.1144,"net":-1864676.8,"asOf":"2026-12-15 01:05:01"},{"grp":1,"live":true,"name":"半导体 ETF","symbol":"SOXX","spot":130.4695,"chg":-3.2822,"net":-76475.9,"asOf":"2026-12-15 01:05:05"},{"grp":1,"live":false,"name":"Russell 2000 ETF","symbol":"IWM","spot":261.96,"chg":0.4024,"net":-1960633.0,"asOf":"2026-12-15 08:00:10"},{"grp":1,"live":true,"name":"标普500指数","symbol":"SPX","spot":6984.58,"chg":null,"net":null,"asOf":"2026-12-14"},{"grp":0,"live":true,"name":"Anthropic","symbol":"ANT","spot":125.12,"chg":1.2907,"net":75008.5,"asOf":"2026-12-15 01:04:56"},{"grp":2,"live":false,"name":"Apple","symbol":"AAPL","spot":334.01,"chg":0.4148,"net":-2909.3,"asOf":"2026-12-15 08:00:05"},{"grp":2,"live":false,"name":"Alphabet A","symbol":"GOOGL","spot":269.06,"chg":0.9078,"net":-38782.9,"asOf":"2026-12-15 08:00:11"},{"grp":2,"live":false,"name":"Alphabet C","symbol":"GOOG","spot":265.29,"chg":0.8934,"net":-27262.8,"asOf":"2026-12-15 08:00:06"},{"grp":2,"live":false,"name":"Microsoft","symbol":"MSFT","spot":432.07,"chg":0.9061,"net":-29783.2,"asOf":"2026-12-15 08:00:06"},{"grp":6,"live":true,"name":"NVIDIA","symbol":"NVDA","spot":124.0991,"chg":-3.0659,"net":-198916.5,"asOf":"2026-12-15 01:04:57"},{"grp":2,"live":false,"name":"Amazon","symbol":"AMZN","spot":255.77,"chg":0.9831,"net":150354.8,"asOf":"2026-12-15 08:00:03"},{"grp":2,"live":false,"name":"Tesla","symbol":"TSLA","spot":366.16,"chg":0.9874,"net":47594.1,"asOf":"2026-12-15 08:00:11"},{"grp":2,"live":false,"name":"Meta","symbol":"META","spot":664.3,"chg":0.7828,"net":117148.1,"asOf":"2026-12-15 08:00:12"},{"grp":6,"live":false,"name":"Broadcom","symbol":"AVGO","spot":354.4885,"chg":1.8183,"net":43331.7,"asOf":"2026-12-15 08:00:07"},{"grp":2,"live":false,"name":"Walmart","symbol":"WMT","spot":123.26,"chg":0.5873,"net":-15568.2,"asOf":"2026-12-15 08:00:03"},{"grp":6,"live":true,"name":"Micron","symbol":"MU","spot":751.2825,"chg":-2.2597,"net":23003.6,"asOf":"2026-12-15 01:05:08"},{"grp":6,"live":false,"name":"AMD","symbol":"AMD","spot":415.39,"chg":1.6916,"net":-20726.8,"asOf":"2026-12-15 08:00:06"},{"grp":2,"live":true,"name":"SpaceX","symbol":"SPCX","spot":145.95,"chg":1.5128,"net":149479.4,"asOf":"2026-12-15 01:04:57"},{"grp":6,"live":false,"name":"ASML","symbol":"ASML","spot":1392.92,"chg":10.0062,"net":-2123.5,"asOf":"2026-11-23 16:07:00"},{"grp":2,"live":false,"name":"Costco","symbol":"COST","spot":1049.5001,"chg":-1.6355,"net":-1248.3,"asOf":"2026-12-12 01:04:39"},{"grp":2,"live":false,"name":"Cisco","symbol":"CSCO","spot":120.4,"chg":1.1932,"net":54745.4,"asOf":"2026-12-15 08:00:11"},{"grp":2,"live":false,"name":"Palantir","symbol":"PLTR","spot":177.996,"chg":1.1428,"net":55043.3,"asOf":"2026-12-15 08:00:10"},{"grp":2,"live":false,"name":"Palo Alto Networks","symbol":"PANW","spot":434.0,"chg":-3.6743,"net":13009.6,"asOf":"2026-12-11 01:05:04"},{"grp":6,"live":false,"name":"Intel","symbol":"INTC","spot":52.71,"chg":1.639,"net":-41593.2,"asOf":"2026-12-15 08:00:12"},{"grp":2,"live":false,"name":"CrowdStrike","symbol":"CRWD","spot":229.12,"chg":1.0645,"net":6771.0,"asOf":"2026-12-15 08:00:11"},{"grp":2,"live":false,"name":"Amgen","symbol":"AMGN","spot":451.915,"chg":3.7359,"net":3958.2,"asOf":"2026-11-23 16:50:23"},{"grp":6,"live":false,"name":"Texas Instruments","symbol":"TXN","spot":291.12,"chg":10.3773,"net":4021.6,"asOf":"2026-11-23 16:52:23"},{"grp":6,"live":false,"name":"Applied Materials","symbol":"AMAT","spot":309.3383,"chg":4.3685,"net":-12133.2,"asOf":"2026-12-12 01:04:43"},{"grp":6,"live":false,"name":"Lam Research","symbol":"LRCX","spot":183.115,"chg":2.4063,"net":-14885.9,"asOf":"2026-12-12 01:04:44"},{"grp":2,"live":false,"name":"Linde","symbol":"LIN","spot":511.75,"chg":1.774,"net":253.8,"asOf":"2026-11-23 16:52:33"},{"grp":2,"live":false,"name":"Netflix","symbol":"NFLX","spot":59.64,"chg":0.4376,"net":-80974.4,"asOf":"2026-12-15 08:00:06"},{"grp":2,"live":false,"name":"Gilead","symbol":"GILD","spot":160.0,"chg":0.3508,"net":-2182.3,"asOf":"2026-12-15 08:00:10"},{"grp":6,"live":false,"name":"KLA","symbol":"KLAC","spot":142.01,"chg":11.9335,"net":-5895.0,"asOf":"2026-11-23 17:00:33"},{"grp":2,"live":false,"name":"PepsiCo","symbol":"PEP","spot":140.125,"chg":-0.2953,"net":29842.2,"asOf":"2026-11-23 16:56:48"},{"grp":2,"live":false,"name":"Shopify","symbol":"SHOP","spot":134.78,"chg":8.9395,"net":6020.4,"asOf":"2026-11-23 16:34:12"},{"grp":2,"live":false,"name":"T-Mobile","symbol":"TMUS","spot":163.935,"chg":-1.0054,"net":2347.0,"asOf":"2026-11-23 15:24:23"},{"grp":6,"live":false,"name":"Qualcomm","symbol":"QCOM","spot":170.662,"chg":-4.7638,"net":12160.4,"asOf":"2026-12-01 01:04:26"},{"grp":6,"live":false,"name":"Analog Devices","symbol":"ADI","spot":378.18,"chg":9.3259,"net":5867.7,"asOf":"2026-11-23 17:04:28"},{"grp":2,"live":false,"name":"Intuitive Surgical","symbol":"ISRG","spot":412.17,"chg":3.2878,"net":570.3,"asOf":"2026-11-23 15:15:52"},{"grp":2,"live":false,"name":"Vertex","symbol":"VRTX","spot":518.0,"chg":-1.0951,"net":-325.3,"asOf":"2026-11-23 03:22:03"},{"grp":6,"live":false,"name":"Marvell","symbol":"MRVL","spot":151.4,"chg":2.6236,"net":-29267.4,"asOf":"2026-12-15 08:01:11"},{"grp":2,"live":false,"name":"Fortinet","symbol":"FTNT","spot":129.925,"chg":4.3072,"net":455.2,"asOf":"2026-11-23 17:04:28"},{"grp":2,"live":false,"name":"AppLovin","symbol":"APP","spot":435.0,"chg":0.8353,"net":17248.6,"asOf":"2026-12-10 01:04:56"},{"grp":2,"live":false,"name":"ADP","symbol":"ADP","spot":300.5,"chg":-0.401,"net":2621.5,"asOf":"2026-11-23 16:42:37"},{"grp":2,"live":false,"name":"Starbucks","symbol":"SBUX","spot":105.41,"chg":2.2108,"net":15264.0,"asOf":"2026-11-23 16:54:38"},{"grp":2,"live":false,"name":"Seagate","symbol":"STX","spot":515.16,"chg":12.724,"net":-2759.8,"asOf":"2026-11-23 17:02:33"},{"grp":2,"live":false,"name":"Western Digital","symbol":"WDC","spot":295.43,"chg":13.1439,"net":-2841.3,"asOf":"2026-11-23 17:02:18"},{"grp":2,"live":false,"name":"Sandisk","symbol":"SNDK","spot":88.45,"chg":2.6137,"net":-26345.9,"asOf":"2026-12-15 08:01:07"},{"grp":2,"live":false,"name":"Booking","symbol":"BKNG","spot":151.2,"chg":-2.4707,"net":-9215.3,"asOf":"2026-12-11 01:04:59"},{"grp":2,"live":false,"name":"Marriott","symbol":"MAR","spot":408.43,"chg":-1.8198,"net":2541.1,"asOf":"2026-11-23 01:26:27"},{"grp":2,"live":false,"name":"Airbnb","symbol":"ABNB","spot":174.98,"chg":2.7119,"net":5631.1,"asOf":"2026-11-23 16:36:37"},{"grp":2,"live":false,"name":"Regeneron","symbol":"REGN","spot":934.73,"chg":1.5249,"net":1627.8,"asOf":"2026-11-23 15:18:47"},{"grp":2,"live":false,"name":"Moderna","symbol":"MRNA","spot":258.735,"chg":1.9934,"net":14552.4,"asOf":"2026-12-08 01:04:51"},{"grp":2,"live":false,"name":"CSX","symbol":"CSX","spot":48.09,"chg":-1.0337,"net":36830.0,"asOf":"2026-12-15 01:05:02"},{"grp":2,"live":false,"name":"Monster Beverage","symbol":"MNST","spot":43.81,"chg":-0.5722,"net":1969.5,"asOf":"2026-11-23 08:34:25"},{"grp":2,"live":false,"name":"Cintas","symbol":"CTAS","spot":222.63,"chg":1.1909,"net":2071.9,"asOf":"2026-11-23 15:10:22"},{"grp":2,"live":false,"name":"Constellation Energy","symbol":"CEG","spot":251.42,"chg":5.9012,"net":-8931.6,"asOf":"2026-11-23 16:17:36"},{"grp":2,"live":false,"name":"Comcast","symbol":"CMCSA","spot":27.03,"chg":-0.5126,"net":76816.3,"asOf":"2026-12-10 01:04:43"},{"grp":2,"live":false,"name":"Adobe","symbol":"ADBE","spot":208.01,"chg":1.9019,"net":-11411.9,"asOf":"2026-12-12 01:04:41"},{"grp":2,"live":false,"name":"Mondelez","symbol":"MDLZ","spot":66.13,"chg":-0.2263,"net":10544.7,"asOf":"2026-11-23 16:43:47"},{"grp":2,"live":false,"name":"Cadence","symbol":"CDNS","spot":305.19,"chg":8.3848,"net":-4543.9,"asOf":"2026-11-23 16:45:37"},{"grp":2,"live":false,"name":"Synopsys","symbol":"SNPS","spot":425.91,"chg":7.5069,"net":1462.0,"asOf":"2026-11-23 16:46:23"},{"grp":2,"live":false,"name":"Mercado Libre","symbol":"MELI","spot":1410.0,"chg":4.1668,"net":-2823.9,"asOf":"2026-11-23 11:02:33"},{"grp":2,"live":false,"name":"DoorDash","symbol":"DASH","spot":161.38,"chg":5.7536,"net":1791.8,"asOf":"2026-11-23 15:33:33"},{"grp":2,"live":false,"name":"Honeywell","symbol":"HON","spot":220.305,"chg":3.6047,"net":1399.5,"asOf":"2026-11-23 16:56:08"},{"grp":2,"live":false,"name":"Intuit","symbol":"INTU","spot":281.3299,"chg":4.0267,"net":-4861.3,"asOf":"2026-11-23 16:41:17"},{"grp":2,"live":false,"name":"O'Reilly","symbol":"ORLY","spot":92.6,"chg":-0.054,"net":4446.7,"asOf":"2026-11-23 15:12:57"},{"grp":2,"live":false,"name":"American Electric Power","symbol":"AEP","spot":125.97,"chg":0.0559,"net":1404.5,"asOf":"2026-11-23 10:49:29"},{"grp":6,"live":false,"name":"NXP","symbol":"NXPI","spot":255.65,"chg":8.7178,"net":7931.1,"asOf":"2026-11-23 17:10:23"},{"grp":2,"live":false,"name":"Datadog","symbol":"DDOG","spot":167.635,"chg":6.5228,"net":-1549.0,"asOf":"2026-11-23 17:06:08"},{"grp":2,"live":false,"name":"Ross Stores","symbol":"ROST","spot":217.6084,"chg":1.9434,"net":-3216.1,"asOf":"2026-11-23 15:19:34"},{"grp":6,"live":false,"name":"Monolithic Power","symbol":"MPWR","spot":1175.0,"chg":-13.4679,"net":-41.8,"asOf":"2026-11-23 01:31:12"},{"grp":2,"live":false,"name":"Fastenal","symbol":"FAST","spot":51.36,"chg":-4.0901,"net":8940.0,"asOf":"2026-11-23 00:14:57"},{"grp":2,"live":false,"name":"Paccar","symbol":"PCAR","spot":102.2197,"chg":-1.908,"net":79.3,"asOf":"2026-11-23 01:42:43"},{"grp":2,"live":false,"name":"Idexx","symbol":"IDXX","spot":674.7224,"chg":-1.9875,"net":488.5,"asOf":"2026-11-23 02:46:56"},{"grp":2,"live":false,"name":"Coca-Cola Europacific","symbol":"CCEP","spot":115.53,"chg":-0.6319,"net":1940.8,"asOf":"2026-11-23 02:36:41"},{"grp":2,"live":false,"name":"Thomson Reuters","symbol":"TRI","spot":103.53,"chg":1.0043,"net":-413.1,"asOf":"2026-11-23 00:54:49"},{"grp":2,"live":false,"name":"Xcel Energy","symbol":"XEL","spot":79.57,"chg":0.3405,"net":-14948.3,"asOf":"2026-11-23 15:23:42"},{"grp":2,"live":false,"name":"Lumentum","symbol":"LITE","spot":539.462,"chg":17.1368,"net":-3926.1,"asOf":"2026-11-23 17:00:48"},{"grp":2,"live":false,"name":"Honeywell Aerospace","symbol":"HONA","spot":152.6,"chg":-3.4039,"net":6835.7,"asOf":"2026-11-23 02:45:16"},{"grp":2,"live":false,"name":"Diamondback Energy","symbol":"FANG","spot":175.75,"chg":-0.5804,"net":2315.0,"asOf":"2026-11-23 01:14:31"},{"grp":2,"live":false,"name":"Autodesk","symbol":"ADSK","spot":250.39,"chg":2.4174,"net":742.0,"asOf":"2026-11-23 16:05:40"},{"grp":2,"live":false,"name":"Roper","symbol":"ROP","spot":459.83,"chg":-0.6807,"net":183.7,"asOf":"2026-11-23 03:49:20"},{"grp":2,"live":false,"name":"Baker Hughes","symbol":"BKR","spot":46.54,"chg":3.8607,"net":-65.8,"asOf":"2026-11-23 15:03:31"},{"grp":2,"live":false,"name":"Keurig Dr Pepper","symbol":"KDP","spot":35.405,"chg":1.6217,"net":9877.4,"asOf":"2026-11-23 16:47:07"},{"grp":2,"live":false,"name":"PayPal","symbol":"PYPL","spot":55.6,"chg":1.7045,"net":40834.1,"asOf":"2026-12-12 01:04:39"},{"grp":2,"live":false,"name":"Exelon","symbol":"EXC","spot":45.66,"chg":-0.0875,"net":4221.4,"asOf":"2026-11-23 15:49:44"},{"grp":2,"live":false,"name":"Ferrovial","symbol":"FER","spot":58.17,"chg":-2.9473,"net":307.3,"asOf":"2026-11-23 00:15:27"},{"grp":2,"live":false,"name":"Take-Two","symbol":"TTWO","spot":212.25,"chg":1.0714,"net":-1377.8,"asOf":"2026-11-23 17:06:33"},{"grp":2,"live":false,"name":"Paychex","symbol":"PAYX","spot":112.62,"chg":1.0921,"net":2225.2,"asOf":"2026-11-23 02:02:04"},{"grp":2,"live":false,"name":"Workday","symbol":"WDAY","spot":176.15,"chg":0.934,"net":5547.2,"asOf":"2026-11-23 17:06:08"},{"grp":2,"live":false,"name":"GE HealthCare","symbol":"GEHC","spot":80.51,"chg":-1.5501,"net":4991.7,"asOf":"2026-11-23 00:24:37"},{"grp":2,"live":false,"name":"Old Dominion","symbol":"ODFL","spot":167.7202,"chg":-3.4148,"net":-392.0,"asOf":"2026-11-23 01:39:43"},{"grp":6,"live":false,"name":"Teradyne","symbol":"TER","spot":219.3,"chg":7.4376,"net":-3690.2,"asOf":"2026-11-23 11:01:23"},{"grp":2,"live":false,"name":"Rocket Lab","symbol":"RKLB","spot":57.49,"chg":1.1195,"net":12982.9,"asOf":"2026-12-15 08:02:06"},{"grp":6,"live":false,"name":"Astera Labs","symbol":"ALAB","spot":217.66,"chg":20.6876,"net":425.7,"asOf":"2026-11-23 16:42:32"},{"grp":6,"live":false,"name":"Microchip","symbol":"MCHP","spot":62.37,"chg":2.6006,"net":12474.9,"asOf":"2026-12-01 01:04:37"},{"grp":2,"live":false,"name":"Axon","symbol":"AXON","spot":304.32,"chg":5.0354,"net":-1449.2,"asOf":"2026-11-23 11:01:53"},{"grp":2,"live":false,"name":"MicroStrategy","symbol":"MSTR","spot":56.97,"chg":-3.4886,"net":-13662.0,"asOf":"2026-12-15 08:02:04"},{"grp":2,"live":false,"name":"DexCom","symbol":"DXCM","spot":78.1762,"chg":1.4233,"net":1631.6,"asOf":"2026-11-23 11:01:54"},{"grp":2,"live":false,"name":"CoreWeave","symbol":"CRWV","spot":40.36,"chg":2.0733,"net":-64288.1,"asOf":"2026-12-15 08:02:15"},{"grp":2,"live":false,"name":"Copart","symbol":"CPRT","spot":31.35,"chg":0.8363,"net":5345.5,"asOf":"2026-11-23 11:02:03"},{"grp":2,"live":false,"name":"Nebius","symbol":"NBIS","spot":86.31,"chg":2.2986,"net":-11717.5,"asOf":"2026-12-15 08:02:17"},{"grp":2,"live":false,"name":"Alnylam","symbol":"ALNY","spot":144.5,"chg":-2.7813,"net":-599.6,"asOf":"2026-11-23 01:49:38"},{"grp":6,"live":false,"name":"Arm","symbol":"ARM","spot":157.69,"chg":3.1751,"net":-12072.1,"asOf":"2026-12-12 01:04:43"},{"grp":4,"live":false,"name":"Coherent","symbol":"COHR","spot":215.3104,"chg":15.004,"net":-3479.5,"asOf":"2026-11-23 17:01:13"},{"grp":4,"live":false,"name":"Credo Technology","symbol":"CRDO","spot":113.91,"chg":0.4689,"net":-950.7,"asOf":"2026-12-04 01:05:11"},{"grp":4,"live":false,"name":"Entegris","symbol":"ENTG","spot":128.42,"chg":-10.9291,"net":143.3,"asOf":"2026-11-23 05:04:18"},{"grp":4,"live":false,"name":"GlobalFoundries","symbol":"GFS","spot":37.54,"chg":5.5399,"net":-2171.5,"asOf":"2026-11-23 11:03:28"},{"grp":4,"live":false,"name":"MACOM","symbol":"MTSI","spot":208.31,"chg":6.875,"net":-4.7,"asOf":"2026-11-23 11:07:08"},{"grp":4,"live":false,"name":"Nova","symbol":"NVMI","spot":301.59,"chg":6.8148,"net":-11.0,"asOf":"2026-11-23 11:00:58"},{"grp":4,"live":false,"name":"onsemi","symbol":"ON","spot":63.76,"chg":5.5884,"net":-5213.6,"asOf":"2026-11-23 11:34:30"},{"grp":4,"live":false,"name":"Rambus","symbol":"RMBS","spot":71.42,"chg":7.8071,"net":-221.1,"asOf":"2026-11-23 11:08:08"},{"grp":4,"live":false,"name":"Skyworks","symbol":"SWKS","spot":77.05,"chg":4.2484,"net":617.1,"asOf":"2026-11-23 16:02:45"},{"grp":4,"live":false,"name":"台积电 TSMC","symbol":"TSM","spot":321.81,"chg":-0.4332,"net":-45298.8,"asOf":"2026-12-15 08:03:07"}]};
 var state={data:FALLBACK,fromFallback:true,fetching:false,lastFetch:null,nextAt:Date.now()+15*60*1000,
-  sym:"SPY",mod:"atlas",q:"",grp:0,sort:"def",range:64,metric:"net",flowType:"all",flowMin:0,
+  sym:"SPY",mod:"atlas",q:"",grp:0,sort:"def",range:130,metric:"net",flowType:"all",flowMin:0,
   nodeSel:null,cellSel:null,hover:null};
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -470,7 +471,55 @@ function foot(){
   var u=(state.data&&state.data.universe)||[];
   return '<p class="foot">数据：CBOE 延迟报价（约 15 分钟延迟，持仓量 OI 为日终更新）+ 日K。日常 8 只（SPX / MU / QQQ / SPY / SOXX / NVDA / ANT / SPCX，列表里带绿点）每 15 分钟自动拉取一次，页面打开时拉取、之后每 15 分钟再拉；其余标的等日频快照推上来。标的池共 '+u.length+" 只。GEX = ±γ × 持仓量 × 100 × 现价（Call 正、Put 负，每 $1 口径）；权利金为合约级估算（成交量 × 最新价 × 100）。墙位、King、翻转位都只是参考位，不是价格会停下的预测，跳空穿墙、突破不回踩是常态，关键位下方是陷阱不是支撑。估算值仅供参考，不构成投资建议。</p>"}
 /* ---------- ATLAS ---------- */
-const axState={tf:'D',scope:'all',depth:5,wide:false,ma:true,levels:false,structure:true,selected:null,minute:{},shift:0};
+const axState={tf:'15',scope:'all',depth:5,wide:false,ma:true,levels:false,structure:false,selected:null,minute:{},shift:0};
+const yc={},studies={'MA 20':'#b27a0e','MA 50':'#337aac','EMA 9':'#cc5775','EMA 21':'#7853be','EMA 200':'#667080','BOLL 20':'#5479bf','VWAP':'#11948b','成交量':'#6f8291'}
+let activeStudies=new Set(['MA 20','成交量']),favTF=new Set(['1','5','15','60','D'])
+try{const x=JSON.parse(localStorage.atlasPrefs);activeStudies=new Set(x.st);favTF=new Set(x.fav);axState.tf=x.tf}catch{}
+function saveChart(){try{localStorage.atlasPrefs=JSON.stringify({tf:axState.tf,st:[...activeStudies],fav:[...favTF]})}catch{}}
+function parseY(src){
+ return Object.entries(src).sort(([x],[y])=>x.localeCompare(y)).map(([d,[o,h,l,c,v]])=>({d,o,h,l,c,v,minutes:Number(d.slice(11,13))*60+Number(d.slice(14))}))
+}
+async function fetchY(s,force=false){
+ let y=yc[s]??={};if(y.busy||!force&&Date.now()-y.time<600000)return
+ y.busy=true
+ try{
+ const res=await fetch('https://raw.githubusercontent.com/Dgh999ddd/gex-heatmap/main/atlas-bars/'+encodeURIComponent(s)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(13000)})
+ if(!res.ok)throw Error()
+ const j=await res.json();if(j.symbol!==s||!Object.keys(j.m).length)throw Error()
+ y.m={data:parseY(j.m),min:1};y.daily=parseY(j.d);y.err=false
+ }catch{y.err=true}
+ y.time=Date.now();y.busy=false
+ if(state.mod==='atlas'&&state.sym===s){if(!y.m&&!axState.minute[s]&&+axState.tf)axState.tf='D';state.hover=null;renderMain()}
+}
+setInterval(()=>{if(state.mod==='atlas'&&!document.hidden)fetchY(state.sym,true)},900000)
+const periods={'1':'1m','3':'3m','5':'5m','10':'10m','15':'15m','30':'30m','60':'1h','120':'2h','240':'4h',D:'1D',W:'1W',M:'1M'}
+function chartTools(a){
+ const options=Object.entries(periods).map(([k,v])=>(k==='1'?'<small>分钟</small>':k==='60'?'<small>小时 · 日 · 周 · 月</small>':'')+'<div class="tfRow"><button data-time="'+k+'" aria-pressed="'+(a.tf===k)+'">'+v+'　'+(a.tf===k?'✓':'')+'</button><button aria-label="收藏 '+v+'" data-star="'+k+'">'+(favTF.has(k)?'★':'☆')+'</button></div>').join('')
+ return '<details class="axmenu"><summary>'+periods[a.tf]+'　⌄</summary><div class="axpop">'+options+'</div></details><details class="axmenu"><summary>ƒx　指标 · '+activeStudies.size+'　⌄</summary><div class="axpop"><small>叠加指标 · 多选</small>'+Object.entries(studies).map(([k,col])=>'<label><input type="checkbox" data-study="'+k+'" '+(activeStudies.has(k)?'checked':'')+'><i style="background:'+col+'"></i>'+k+(k==='VWAP'?' · 日内':'')+'</label>').join('')+'</div></details>'
+}
+function bindChartTools(b){
+ const a=axState;fetchY(b.symbol)
+ document.querySelectorAll('.axmenu').forEach(el=>el.ontoggle=()=>{if(el.open){document.querySelectorAll('.axmenu').forEach(e=>{if(e!==el)e.open=false});const p=el.lastElementChild;p.style.left=Math.min(0,innerWidth-el.getBoundingClientRect().left-222)+'px'}})
+ document.querySelectorAll('[data-time]').forEach(el=>el.onclick=()=>{a.tf=el.dataset.time;a.shift=0;state.range=130;state.hover=null;saveChart();renderMain()})
+ document.querySelectorAll('[data-star]').forEach(el=>el.onclick=()=>{const k=el.dataset.star;if(favTF.has(k))favTF.delete(k);else favTF.add(k);el.textContent=favTF.has(k)?'★':'☆';saveChart()})
+ document.querySelectorAll('[data-study]').forEach(el=>el.onchange=()=>{const k=el.dataset.study;if(el.checked)activeStudies.add(k);else activeStudies.delete(k);saveChart();drawChart(b);el.closest('details').querySelector('summary').textContent='ƒx　指标 · '+activeStudies.size+'　⌄'})
+ $('#retryY').onclick=()=>{delete a.minute[b.symbol];fetchY(b.symbol,true);renderMain()}
+}
+document.addEventListener('pointerdown',e=>document.querySelectorAll('.axmenu[open]').forEach(m=>{if(!m.contains(e.target))m.open=false}))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.axmenu').forEach(m=>m.open=false)})
+function studyLines(full,tf){
+ const out=[]
+ for(const k of activeStudies){
+ const [type,num]=k.split(' '),n=+num,col=studies[k]
+ if(type==='成交量'||type==='VWAP'&&!+tf)continue
+ let values=[]
+ if(type==='EMA'){let z=0;values=full.map(({c},i)=>{z=i<n?z+c/n:z+(c-z)*2/(n+1);return i<n-1?null:z})}
+ else if(type==='VWAP'){let day,p=0,q=0;values=full.map(({d,h,l,c,v})=>{if(day!==d.slice(0,10)){day=d.slice(0,10);p=q=0}p+=v*(h+l+c)/3;q+=v;return q?p/q:null})}
+ else{values=ma(full,n);if(type==='BOLL'){const sd=values.map((v,i)=>v==null?0:2*Math.sqrt(full.slice(i-n+1,i+1).reduce((s,x)=>s+(x.c-v)**2,0)/n));for(const sign of [-1,1])out.push([values.map((v,i)=>v==null?null:v+sd[i]*sign),col])}}
+ out.push([values,col])
+ }
+ return out
+}
 function axGroup(list,key){
  const grouped=new Map()
  for(const x of list){
@@ -481,12 +530,16 @@ function axGroup(list,key){
  return [...grouped.values()]
 }
 function axSeries(b,tf){
- const d=b.bars||[]
+ const y=yc[b.symbol],d=y?.daily?.length?y.daily.slice():[...(b.bars||[])]
+ if(y?.daily?.length&&y.m&&isNaN(+tf)){
+ const latest=axGroup(y.m.data,x=>x.d.slice(0,10)).at(-1)
+ if(latest&&latest.d.slice(0,10)>=d.at(-1).d&&(!latest.d.endsWith('15:59')||latest.d.slice(0,10)>d.at(-1).d)&&latest.start.endsWith('09:30')){if(latest.d.slice(0,10)===d.at(-1).d){d.pop()}d.push({...latest,d:latest.d.slice(0,10),start:undefined})}
+ }
  if(tf==='D')return d
  if(tf==='M')return axGroup(d,x=>x.d.slice(0,7))
  if(tf==='W')return axGroup(d,x=>{let t=new Date(x.d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10)})
- const m=axState.minute[b.symbol];if(!m)return []
- return axGroup(m.data,x=>x.d.slice(0,10)+'/'+Math.floor((x.minutes-570)/Number(tf)))
+ const m=axState.minute[b.symbol]||y?.m;if(!m||+tf%m.min)return []
+ return axGroup(m.data,x=>x.d.slice(0,10)+'/'+Math.floor((x.minutes-570)/Number(tf))).map(x=>({...x,d:x.start,start:undefined}))
 }
 function axRank(b,scope){
  let list=[]
@@ -523,19 +576,20 @@ function axCsv(text,symbol){
 }
 function atlasHtml(b){
  const a=axState,m=a.minute[b.symbol];if(a.symbol===b.symbol&&a.selected&&!axRank(b,a.scope).some(n=>n.k===a.selected))a.selected=null
- if(a.symbol!==b.symbol){a.symbol=b.symbol;a.selected=null;a.shift=0;a.scope='all';if(!isNaN(+a.tf))a.tf='D'}
+ if(a.symbol!==b.symbol){a.symbol=b.symbol;a.selected=null;a.shift=0;a.scope='all';}
  if(a.scope!=='near'&&a.scope!=='all'&&a.scope!=='grid'&&!b.heat.exps.includes(a.scope))a.scope='all'
  const list=axRank(b,a.scope),king=list[0],n=axSeries(b,a.tf).length
  const choice=(v,label)=>'<option value="'+v+'" '+(v===a.scope?'selected':'')+'>'+label+'</option>'
  const btn=(k,l,on)=>'<button data-ax="'+k+'" aria-pressed="'+on+'">'+l+'</button>'
- const tf=[1,5,15,30,60].filter(x=>m&&x%m.min===0).map(x=>[String(x),x+'m']).concat([['D','日'],['W','周'],['M','月']])
- const toolbar='<div class="axbar"><strong>'+esc(b.symbol)+'</strong><b>'+fmtPx(b.spot)+'</b><span class="'+chgCls(b.chg)+'">'+chgTxt(b.chg)+'</span><div>'+tf.map(([k,v])=>btn('tf'+k,v,a.tf===k)).join('')+'</div><select id="axScope" aria-label="GEX 到期范围">'+choice('all','全期限合计')+choice('grid','热图最强单格')+choice('near','最近一期')+b.heat.exps.map((e,i)=>choice(e,b.heat.labels[i]+' 到期')).join('')+'</select>'+btn('depth',a.depth===1?'仅最大':'前 5 档',a.depth===1)+btn('ma','均线',a.ma)+btn('levels','墙位',a.levels)+btn('structure','BOS',a.structure)+btn('wide',a.wide?'退出放大':'放大图表',a.wide)+'</div>'
- const box='<div class="axleft"><div class="axhero">'+(king?'<strong style="color:'+(king.v<0?'#2f6f8f':'#5f8f4e')+'">★ 最大 |净 GEX|　'+fmtStrike(king.k)+'</strong><b>'+exactK(king.v)+'</b>　'+esc(king.exp)+' · '+distTxt(b,king.k):'暂无有效 GEX')+'<span>'+esc(b.asOf)+' · '+(b.symbol==='SPX'?'SPY ×10 代理':b.live?'延迟快照':'日频快照')+'</span></div><div id="readout"></div><canvas id="chart" aria-label="K 线、成交量与最新最大净 GEX 点线"></canvas><div class="axfoot">'+btn('in','＋',false)+btn('out','−',false)+btn('older','←',false)+btn('newer','→',false)+btn('reset','回到最新',false)+'<span>'+n+' 根可用 · '+(isNaN(+a.tf)?'日线源':'本地分时 · 美东')+'</span><span class="axtint">● 负 GEX　<b>● 正 GEX</b></span></div></div>'
+ const y=yc[b.symbol],md=+a.tf?(m?.data||y?.m?.data):y?.daily,feed=(+a.tf&&m?'CSV':md?.length?'Yahoo Finance':y?.err?'Yahoo 暂不可用':y?.time?'站内日线':'Yahoo 加载中')+(md?.length?' · '+esc(md.at(-1).d)+' ET':'')+(y?.err&&md?.length?' · 缓存未刷新':'')
+ const toolbar='<div class="axbar"><strong>'+esc(b.symbol)+'</strong><b title="期权快照价格">GEX '+fmtPx(b.spot)+'</b><span class="'+chgCls(b.chg)+'">'+chgTxt(b.chg)+'</span>'+chartTools(a)+'<select id="axScope" aria-label="GEX 到期范围">'+choice('all','全期限合计')+choice('grid','热图最强单格')+choice('near','最近一期')+b.heat.exps.map((e,i)=>choice(e,b.heat.labels[i]+' 到期')).join('')+'</select>'+btn('depth',a.depth===1?'仅最大':'前 5 档',a.depth===1)+btn('levels','墙位',a.levels)+btn('structure','BOS',a.structure)+btn('wide',a.wide?'退出放大':'放大图表',a.wide)+'</div>'
+ const box='<div class="axleft"><div class="axhero">'+(king?'<strong style="color:'+(king.v<0?'#2f6f8f':'#5f8f4e')+'">★ 最大 |净 GEX|　'+fmtStrike(king.k)+'</strong><b>'+exactK(king.v)+'</b>　'+esc(king.exp)+' · '+distTxt(b,king.k):'暂无有效 GEX')+'<span>'+esc(b.asOf)+' · '+(b.symbol==='SPX'?'SPY ×10 代理':b.live?'延迟快照':'日频快照')+'</span></div><div id="readout"></div><canvas id="chart" aria-label="K 线、成交量与最新最大净 GEX 点线"></canvas><div class="axfoot">'+btn('in','＋',false)+btn('out','−',false)+btn('older','←',false)+btn('newer','→',false)+btn('reset','回到最新',false)+'<span>'+n+' 根可用 · '+feed+' <button id="retryY">刷新 Yahoo</button>'+'</span><span class="axtint">● 负 GEX　<b>● 正 GEX</b></span></div></div>'
  const limits=scaleRange(list.map(x=>x.v)),near=list.reduce((m,x)=>!m||Math.abs(x.k-b.spot)<Math.abs(m.k-b.spot)?x:m,null)
  const side='<aside class="axright"><div class="axhead"><b>'+esc(b.symbol)+' · GEX 节点</b>　'+esc(a.scope==='grid'?'热图单格':king?.exp||'暂无数据')+'</div><div class="axkey">▶ 现价附近　 ★ 最大　 点击定位</div><div class="axrows">'+list.slice().sort((x,y)=>y.k-x.k).map(x=>'<button class="axnode" data-price="'+x.k+'" aria-pressed="'+(x.k===a.selected)+'"><b class="'+(x===near?'atspot':'')+'">'+(x===near?'▶ ':'')+fmtStrike(x.k)+'</b><strong style="'+spectrum(x.v,...limits)+'">'+(x===king?'★ ':'')+(a.scope==='grid'?esc(x.exp)+'　':'')+exactK(x.v)+'</strong></button>').join('')+'</div></aside>'
- return '<div class="ax">'+toolbar+'<div class="axbody">'+box+side+'</div><div class="axnote">点线为当前快照水平投影，不代表历史持仓。默认按全期限同一行权价净额的绝对值取最大，可切换为热图单格。周/月首尾可能为部分周期。'+(a.ma?' MA20 金 · MA50 蓝 · 日线 EMA200 灰，样本不足时隐藏。':'')+'</div><details class="axnote"><summary>导入 '+esc(b.symbol)+' 分钟 K 线 · TradingView CSV</summary>选择当前标的的 1 / 5 / 15 / 30 / 60 分钟 CSV，须含 time,open,high,low,close，可含 volume。仅使用美东 09:30–16:00 K 线，按可用粒度向上合并。文件只在此页面使用，GEX 仍使用网站最新快照。<input type="file" id="axFile" accept=".csv"><span id="axErr"></span></details></div>'
+ return '<div class="ax">'+toolbar+'<div class="axbody">'+box+side+'</div><div class="axnote">点线为当前快照水平投影，不代表历史持仓。默认按全期限同一行权价净额的绝对值取最大，可切换为热图单格。周/月首尾可能为部分周期。'+' Yahoo 常规时段，美东时间。右轴深色标签为最新 K 线收盘价，顶部为期权快照价。日内周期按 09:30 起算，末根可能不完整。VWAP 仅限日内，指标样本不足时隐藏。'+'</div><details class="axnote"><summary>导入 '+esc(b.symbol)+' 分钟 K 线 · TradingView CSV</summary>选择当前标的的 1 / 5 / 15 / 30 / 60 分钟 CSV，须含 time,open,high,low,close，可含 volume。仅使用美东 09:30–16:00 K 线，按可用粒度向上合并。文件只在此页面使用，GEX 仍使用网站最新快照。<input type="file" id="axFile" accept=".csv"><span id="axErr"></span></details></div>'
 }
 function bindAtlas(b){
+ bindChartTools(b)
  const a=axState
  const rows=document.querySelector('.axrows'),focus=rows.querySelector('[aria-pressed=true]')||rows.querySelector('.atspot')?.parentElement
  if(focus)rows.scrollTop=focus.offsetTop-rows.clientHeight/2+focus.offsetHeight/2
@@ -548,7 +602,7 @@ function bindAtlas(b){
  if(k.startsWith('tf')){a.tf=k.slice(2);a.shift=0;state.range=64}
  else if(k==='in'||k==='out'){state.range=Math.min(260,Math.max(5,Math.round(Math.min(state.range,axSeries(b,a.tf).length)*(k==='in'?.68:1.5))))}
  else if(k==='older'||k==='newer')a.shift+=Math.max(1,Math.floor(state.range/3))*(k==='older'?1:-1)
- else if(k==='reset'){a.shift=0;state.range=64;a.selected=null}
+ else if(k==='reset'){a.shift=0;state.range=130;a.selected=null}
  else if(k==='depth')a.depth=a.depth===1?5:1
 
  else a[k]=!a[k]
@@ -566,9 +620,9 @@ function drawChart(b){
   const all=axSeries(b,a.tf)
   a.shift=Math.max(0,Math.min(a.shift,Math.max(0,all.length-state.range)))
   const full=all.slice(0,all.length-a.shift),bars=full.slice(-state.range)
-  if(!bars.length){ctx.fillText('暂无该周期数据',15,30);return}
-  const padR=W<500?58:78,padL=10,padT=24,padB=25,pw=W-padR-padL,vh=H*.135,ph=H-padT-padB-vh-12
-  const bound=[b.spot,winner?.k,picked?.k].filter(Number.isFinite)
+  if(!bars.length){ctx.fillText(yc[b.symbol]?.busy?'正在加载 Yahoo Finance K 线…':'该周期暂无数据，请刷新 Yahoo 或切换周期',15,30);return}
+  const padR=W<500?58:78,padL=10,padT=24,padB=25,pw=W-padR-padL,vh=activeStudies.has('成交量')?H*.135:0,ph=H-padT-padB-vh-12
+  const bound=[all.at(-1).c,winner?.k,picked?.k].filter(Number.isFinite)
   let lo=Math.min(...bars.map(x=>x.l),...bound),hi=Math.max(...bars.map(x=>x.h),...bound)
   const pad=(hi-lo)*.095||1;lo-=pad;hi+=pad
   const Y=p=>padT+(hi-p)*ph/(hi-lo),step=pw/(bars.length+1.6),bw=Math.max(1,Math.min(17,step*.64))
@@ -577,9 +631,9 @@ function drawChart(b){
   for(let j=0;j<=6;j++){
     const x=padL+pw*j/6;ctx.strokeStyle='#f0f2f6';ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke()
   }
-  const peak=Math.max(1,...bars.map(x=>x.v||0))
+  if(vh){const peak=Math.max(1,...bars.map(x=>x.v||0))
   bars.forEach((x,i)=>{let ht=vh*(x.v||0)/peak;ctx.fillStyle=x.c>=x.o?'#87cbbd':'#f49d9d';ctx.fillRect(padL+step*(i+.5)-bw/2,H-padB-ht,bw,ht)})
-  ctx.fillStyle='#798398';ctx.font='10px system-ui';ctx.fillText('VOL',padL,padT+ph+13)
+  ctx.fillStyle='#798398';ctx.font='10px system-ui';ctx.fillText('VOL',padL,padT+ph+13)}
   const visible=rank.slice(0,a.depth)
   if(picked&&!visible.includes(picked))visible.push(picked)
   for(const n of visible.slice().reverse()){
@@ -602,17 +656,14 @@ function drawChart(b){
     ctx.fillStyle=L[1];ctx.textAlign="right";ctx.fillText(L[2]+" "+fmtStrike(L[0]),padL+pw-4,y-5)});
   /* MA lines (computed on full series, aligned to shown slice) */
   var off=full.length-bars.length;
-  if(a.ma)[[20,"#a8740a"],[50,"#2f6f8f"]].forEach(function(M){
-    var s=ma(full,M[0]);ctx.strokeStyle=M[1];ctx.lineWidth=1.2;ctx.beginPath();var started=false;
-    bars.forEach(function(_,i){var v=s[off+i];if(v==null||v<lo||v>hi){started=false;return}
-      var x=padL+step*(i+0.5),y=Y(v);if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y)});
-    ctx.stroke();ctx.lineWidth=1});
-  /* EMA200 (pipeline: 1y EMA200, last 64 values aligned to full bars) */
-  if(a.ma&&a.tf==="D"&&b.ema200&&b.ema200.length===all.length){
-    ctx.strokeStyle="#666";ctx.lineWidth=1.2;ctx.beginPath();var st2=false;
-    bars.forEach(function(_,i){var v=b.ema200[off+i];if(v==null||v<lo||v>hi){st2=false;return}
-      var x=padL+step*(i+0.5),y=Y(v);if(!st2){ctx.moveTo(x,y);st2=true}else ctx.lineTo(x,y)});
-    ctx.stroke();ctx.lineWidth=1}
+  const lines=studyLines(full,a.tf)
+  for(const [arr,col] of lines){
+    ctx.strokeStyle=col;ctx.lineWidth=1.35;ctx.beginPath();let start=false
+    bars.forEach((bar,i)=>{let v=arr[off+i];if(v==null||v<lo||v>hi){start=false;return}
+      const x=padL+step*(i+.5);if(start)ctx.lineTo(x,Y(v));else ctx.moveTo(x,Y(v));start=true})
+    ctx.stroke();ctx.lineWidth=1
+  }
+  $('#readout').textContent+='　'+[...activeStudies].filter(t=>t!=='成交量').join('  ')
   /* prior-day high/low */
   if(a.levels&&full.length>=2){var pd=full[full.length-2];
     [["前高",pd.h,"#9a9a9a"],["前低",pd.l,"#9a9a9a"]].forEach(function(L){
@@ -657,9 +708,9 @@ function drawChart(b){
     const w=ctx.measureText(label).width+12
     ctx.beginPath();ctx.roundRect(x,y-10,w,20,4);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(label,x+6,y+4)
   }
-  const ySpot=Y(b.spot)
+  const lastPrice=all.at(-1).c,ySpot=Y(lastPrice)
   ctx.strokeStyle='#29374c99';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(padL,ySpot);ctx.lineTo(W-padR,ySpot);ctx.stroke();ctx.setLineDash([])
-  badge(W-padR,ySpot,b.spot.toFixed(2),'#233249')
+  badge(W-padR,ySpot,lastPrice.toFixed(2),'#233249')
   if(winner){
     const y=Y(winner.k),color=winner.v<0?'#2f6f8f':'#5f8f4e'
     badge(padL,y,'★ '+fmtStrike(winner.k)+'   '+exactK(winner.v),color)
@@ -676,6 +727,7 @@ function drawChart(b){
   if(state.hover!=null&&bars[state.hover]){
     var hx=padL+step*(state.hover+0.5);
     ctx.strokeStyle="#bbb";ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(hx,padT);ctx.lineTo(hx,padT+ph);ctx.stroke();ctx.setLineDash([])}
+  cv.onwheel=e=>{if(!e.ctrlKey&&!e.shiftKey)return;e.preventDefault();state.range=Math.max(8,Math.min(480,Math.round(state.range*(e.deltaY>0?1.25:.8))));state.hover=null;renderMain()}
   cv.onpointermove=function(ev){
     var r=cv.getBoundingClientRect(),x=ev.clientX-r.left;
     var i=Math.floor((x-padL)/step);if(i<0)i=0;if(i>=bars.length)i=bars.length-1;
