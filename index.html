@@ -447,7 +447,7 @@ function atlasHtml(b){
     '<div class="node-detail" id="nodeDetail">'+nodeDetail(b,nodes)+"</div></div>";
   return '<section aria-label="Atlas"><div class="toolbar"><div class="seg" role="group" aria-label="K线范围">'+
     [[22,"近1月"],[64,"近3月"]].map(function(r){return '<button type="button" data-range="'+r[0]+'" aria-pressed="'+(state.range===r[0])+'">'+r[1]+"</button>"}).join("")+
-    '</div><div class="legend"><span>当前 GEX 水平 · 紫点负 / 绿点正</span><span>MA20 / MA50</span></div></div>'+
+    '</div><div class="legend"><span>当前 GEX 水平 · 紫点负 / 绿点正</span><span>MA20 / MA50 / EMA200</span><span>摆动点 · BOS</span><span>前高 / 前低</span></div></div>'+
     '<div class="readout" id="readout">日K · 把鼠标或手指移到图上看每根K线</div>'+
     '<div class="atlas-grid"><div><div class="chartbox"><canvas id="chart" aria-label="'+esc(b.symbol)+' 日K线与 GEX 节点带"></canvas>'+pill+"</div>"+
     '<div class="levelkey"><span><i style="border-color:#4c7a3f"></i>Call 墙 '+fmtStrike(b.cw)+'</span>'+
@@ -507,6 +507,44 @@ function drawChart(b){
     bars.forEach(function(_,i){var v=s[off+i];if(v==null||v<lo||v>hi){started=false;return}
       var x=padL+step*(i+0.5),y=Y(v);if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y)});
     ctx.stroke();ctx.lineWidth=1});
+  /* EMA200 (pipeline: 1y EMA200, last 64 values aligned to full bars) */
+  if(b.ema200&&b.ema200.length===full.length){
+    ctx.strokeStyle="#666";ctx.lineWidth=1.2;ctx.beginPath();var st2=false;
+    bars.forEach(function(_,i){var v=b.ema200[off+i];if(v==null||v<lo||v>hi){st2=false;return}
+      var x=padL+step*(i+0.5),y=Y(v);if(!st2){ctx.moveTo(x,y);st2=true}else ctx.lineTo(x,y)});
+    ctx.stroke();ctx.lineWidth=1}
+  /* prior-day high/low */
+  if(full.length>=2){var pd=full[full.length-2];
+    [["前高",pd.h,"#9a9a9a"],["前低",pd.l,"#9a9a9a"]].forEach(function(L){
+      if(L[1]==null||L[1]<lo||L[1]>hi)return;var y=Y(L[1]);
+      ctx.strokeStyle=L[2];ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle=L[2];ctx.textAlign="right";ctx.fillText(L[0]+" "+fmtStrike(L[1]),padL+pw-4,y-5)})}
+  /* swing pivots (5 bars each side) + BOS */
+  (function(){
+    var pivH={},pivL={},i,j,k;
+    for(i=5;i<=full.length-6;i++){
+      var okH=true,okL=true;
+      for(j=i-5;j<=i+5;j++){if(j===i)continue;if(full[j].h>=full[i].h)okH=false;if(full[j].l<=full[i].l)okL=false}
+      if(okH)pivH[i]=full[i].h;if(okL)pivL[i]=full[i].l}
+    var lastH=null,lastL=null,bos=[];
+    for(k=0;k<full.length;k++){
+      if(pivH[k]!=null)lastH=pivH[k];
+      if(pivL[k]!=null)lastL=pivL[k];
+      if(lastH!=null&&full[k].c>lastH&&!(k>0&&full[k-1].c>lastH)){bos.push([k,1,full[k].c]);lastH=null}
+      if(lastL!=null&&full[k].c<lastL&&!(k>0&&full[k-1].c<lastL)){bos.push([k,-1,full[k].c]);lastL=null}}
+    var dot=function(idx,y,col){var x=padL+step*(idx-off+0.5);ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,2.5,0,6.2832);ctx.fill()};
+    Object.keys(pivH).forEach(function(key){var ii=+key;if(ii<off||ii>=off+bars.length)return;
+      var y=Y(pivH[ii])-7;if(y<padT)y=padT+2;dot(ii,y,"#c22f2f")});
+    Object.keys(pivL).forEach(function(key){var ii=+key;if(ii<off||ii>=off+bars.length)return;
+      var y=Y(pivL[ii])+7;if(y>padT+ph)y=padT+ph-2;dot(ii,y,"#147a45")});
+    bos.forEach(function(e){var ii=e[0];if(ii<off||ii>=off+bars.length)return;
+      var x=padL+step*(ii-off+0.5),y=Y(e[2]);
+      ctx.fillStyle=e[1]>0?"#147a45":"#c22f2f";ctx.beginPath();
+      if(e[1]>0){ctx.moveTo(x,y-11);ctx.lineTo(x-4,y-4);ctx.lineTo(x+4,y-4)}
+      else{ctx.moveTo(x,y+11);ctx.lineTo(x-4,y+4);ctx.lineTo(x+4,y+4)}
+      ctx.closePath();ctx.fill();
+      ctx.font="10px sans-serif";ctx.textAlign="center";ctx.fillText("BOS",x,e[1]>0?y-14:y+20)});
+  })();
   /* candles */
   bars.forEach(function(x,i){
     var cx=padL+step*(i+0.5),up=x.c>=x.o,col=up?"#147a45":"#c22f2f";
