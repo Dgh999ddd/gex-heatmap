@@ -1,0 +1,70 @@
+name: Daily option nodes
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/node-check.yml']
+permissions:
+  contents: write
+concurrency: daily-option-nodes
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Calculate and verify delayed OI nodes
+        shell: python
+        run: |
+          import json, re, time, math, datetime, urllib.request, pathlib
+          from zoneinfo import ZoneInfo
+          today=datetime.datetime.now(ZoneInfo('America/New_York')).date()
+          src=json.load(open('data.json'))
+          path=pathlib.Path('nodes.json')
+          saved=json.loads(path.read_text()) if path.exists() else {}
+          def chain(sym):
+              url='https://cdn.cboe.com/api/global/delayed_quotes/options/'+sym+'.json'
+              with urllib.request.urlopen(url,timeout=12) as f: obj=json.load(f)
+              d=obj['data']; spot=float(d['current_price']); ts=obj['timestamp']
+              day=datetime.date.fromisoformat(ts[:10]); assert 0<spot<1e7 and 0<=(today-day).days<=5
+              grid={}; seen=set()
+              for o in d['options']:
+                  m=re.fullmatch(r'([A-Z]+)([0-9]{6})([CP])([0-9]{8})',o['option'])
+                  if not m or m[1]!=sym or m[2]<day.strftime('%y%m%d'): continue
+                  if o['option'] in seen: raise ValueError('duplicate')
+                  seen.add(o['option'])
+                  g=o.get('gamma'); oi=o.get('open_interest')
+                  if g is None or oi is None: continue
+                  assert 0<=g<1e5 and 0<=oi<1e10
+                  k=int(m[4])/1000; side=int(m[3]=='P')
+                  grid.setdefault(m[2],{}).setdefault(k,[0,0])[side]+=(-1 if side else 1)*g*oi*spot/10
+              exps=sorted(grid)[:8]; assert exps
+              strikes=set().union(*(grid[e] for e in exps))
+              strength=lambda k:max(abs(sum(grid[e].get(k,[0,0]))) for e in exps)
+              keep=set(sorted(strikes,key=lambda k:abs(k-spot))[:32]+sorted(strikes,key=strength,reverse=True)[:20])
+              assert max(map(strength,keep))>0
+              rows=[[k,[[round(x,3) for x in grid[e][k]] if k in grid[e] else None for e in exps]] for k in sorted(keep,reverse=True)]
+              return dict(spot=spot,asOf=ts,heat=dict(exps=exps,labels=[e[2:4]+'/'+e[4:] for e in exps],rows=rows))
+          symbols=[x['symbol'] for x in src['universe'] if x['symbol'] not in src['boards'] and re.fullmatch('[A-Z]{1,6}',x['symbol'])]
+          ok=0
+          for i,s in enumerate(symbols):
+              try:
+                  b=chain(s); print(s,b['asOf'],len(b['heat']['rows']),flush=True)
+                  if b['asOf']>=saved.get(s,{}).get('asOf',''): saved[s]=b
+                  ok+=1
+              except Exception as err:
+                  print(s,type(err).__name__,str(err)[:80],flush=True)
+                  if getattr(err,'code',0) in (403,429) or (i>=2 and not ok): break
+              time.sleep(1.5)
+          if not ok: raise RuntimeError('No validated chains')
+          path.write_text(json.dumps(saved,separators=(',',':'),allow_nan=False))
+          print('Validated:',ok,'of',len(symbols))
+      - name: Publish verified snapshots only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add nodes.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Refresh delayed option node snapshots'
+          git pull --rebase origin main
+          git push origin HEAD:main
