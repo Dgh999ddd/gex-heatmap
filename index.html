@@ -486,7 +486,7 @@ async function fetchY(s,force=false){
  const res=await fetch('https://raw.githubusercontent.com/Dgh999ddd/gex-heatmap/main/atlas-bars/'+encodeURIComponent(s)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(13000)})
  if(!res.ok)throw Error()
  const j=await res.json();if(j.symbol!==s||!Object.keys(j.m).length)throw Error()
- y.m={data:parseY(j.m),min:1};y.daily=parseY(j.d);y.err=false
+ y.m={data:parseY(j.m),min:1};y.h=j.h&&Object.keys(j.h).length?{data:parseY(j.h),min:60}:null;y.daily=parseY(j.d);y.err=false
  }catch{y.err=true}
  y.time=Date.now();y.busy=false
  if(state.mod==='atlas'&&state.sym===s){if(!y.m&&!axState.minute[s]&&+axState.tf)axState.tf='D';state.hover=null;renderMain()}
@@ -538,7 +538,7 @@ function axSeries(b,tf){
  if(tf==='D')return d
  if(tf==='M')return axGroup(d,x=>x.d.slice(0,7))
  if(tf==='W')return axGroup(d,x=>{let t=new Date(x.d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10)})
- const m=axState.minute[b.symbol]||y?.m;if(!m||+tf%m.min)return []
+ const m=(+tf>=60&&y?.h)?y.h:(axState.minute[b.symbol]||y?.m);if(!m||+tf%m.min)return []
  return axGroup(m.data,x=>x.d.slice(0,10)+'/'+Math.floor((x.minutes-570)/Number(tf))).map(x=>({...x,d:x.start,start:undefined}))
 }
 function axRank(b,scope){
@@ -623,7 +623,12 @@ function drawChart(b){
   if(!bars.length){ctx.fillText(yc[b.symbol]?.busy?'正在加载 Yahoo Finance K 线…':'该周期暂无数据，请刷新 Yahoo 或切换周期',15,30);return}
   const padR=W<500?58:78,padL=10,padT=24,padB=25,pw=W-padR-padL,vh=activeStudies.has('成交量')?H*.135:0,ph=H-padT-padB-vh-12
   const bound=[all.at(-1).c,winner?.k,picked?.k].filter(Number.isFinite)
-  let lo=Math.min(...bars.map(x=>x.l),...bound),hi=Math.max(...bars.map(x=>x.h),...bound)
+  /* indicator lines first: include their visible values in the y range,
+     so MA/BOLL/EMA lines never break just for leaving the candle range */
+  var off=full.length-bars.length;
+  const lines=studyLines(full,a.tf)
+  const indVals=lines.flatMap(([arr])=>arr.slice(off).filter(v=>v!=null&&Number.isFinite(v)))
+  let lo=Math.min(...bars.map(x=>x.l),...bound,...indVals),hi=Math.max(...bars.map(x=>x.h),...bound,...indVals)
   const pad=(hi-lo)*.095||1;lo-=pad;hi+=pad
   const Y=p=>padT+(hi-p)*ph/(hi-lo),step=pw/(bars.length+1.6),bw=Math.max(1,Math.min(17,step*.64))
   const current=bars[state.hover]||bars.at(-1)
@@ -655,8 +660,6 @@ function drawChart(b){
     ctx.strokeStyle=L[1];ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle=L[1];ctx.textAlign="right";ctx.fillText(L[2]+" "+fmtStrike(L[0]),padL+pw-4,y-5)});
   /* MA lines (computed on full series, aligned to shown slice) */
-  var off=full.length-bars.length;
-  const lines=studyLines(full,a.tf)
   for(const [arr,col] of lines){
     ctx.strokeStyle=col;ctx.lineWidth=1.35;ctx.beginPath();let start=false
     bars.forEach((bar,i)=>{let v=arr[off+i];if(v==null||v<lo||v>hi){start=false;return}
