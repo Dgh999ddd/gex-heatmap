@@ -277,10 +277,10 @@ function renderMain(){
   if(!b){
     el.innerHTML=head+'<div class="empty">'+esc(state.sym)+" 还没有推到公开数据文件里。目前每 15 分钟更新的是日常 8 只（SPX / MU / QQQ / SPY / SOXX / NVDA / ANT / SPCX，列表里带绿点）；其余标的在列表里保留位置，等日频快照推上来后这里会自动有数。先点一只带绿点的看。</div>"+foot();
     return}
-  var king=b.king||{};
+  if(state.mod==="heat"&&b.heat)b=rankHeat(b); var king=b.king||{};
   var stats='<div class="stats">'+
     stat("Net GEX（全期限）",fmtK(b.net),b.net==null?"该标的无全期限合计":b.net<0?"负 gamma · 放大波动":"正 gamma · 压制波动",b.net!=null&&b.net<0?"neg-c":"pos-c")+
-    stat("King 节点（近月单格）",king.k!=null?fmtStrike(king.k)+"*":"—",fmtK(king.v)+(king.exp?" · 到期 "+String(king.exp).slice(5).replace("-","/"):""))+
+    stat(b.rankName?b.rankName+" King"+(state.front?"（最近一期）":"（图内）"):"King 节点（近月单格）",king.k!=null?fmtStrike(king.k)+"*":"—",exactK(king.v)+(king.exp?" · 到期 "+String(king.exp).slice(5).replace("-","/"):""))+
     stat("Call 墙",fmtStrike(b.cw),distTxt(b,b.cw))+
     stat("Put 墙",fmtStrike(b.pw),distTxt(b,b.pw))+
     stat("Gamma Flip",b.flip!=null?fmtPx(b.flip):"—",b.flip!=null?distTxt(b,b.flip):"网格内无穿越")+
@@ -404,6 +404,20 @@ function cellColor(v,maxAbs){
   return"rgb("+rgb.join(",")+")"}
 function cellTxt(v){if(!v)return"·";var a=Math.abs(v);
   return (v<0?"-":"")+(a>=1000?(a/1000).toFixed(a>=10000?0:1)+"M":String(Math.round(a)))}
+
+function exactK(x){return x==null?'—':(x<0?'-':'')+'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'K'}
+function rankHeat(b){
+ var h=b.heat,L=state.front?1:h.exps.length;
+ var heat={exps:h.exps.slice(0,L),labels:h.labels.slice(0,L),rows:h.rows.map(r=>[r[0],r[1].slice(0,L)])};
+ var ns=[],label=({net:'Net',call:'Call',put:'Put'})[state.metric]+' GEX';
+ heat.rows.forEach(([k,cells])=>cells.forEach((c,i)=>{
+  var v=cellVal(c),d=String(heat.exps[i]);
+  if(v&&Number.isFinite(v))ns.push({k,v,exp:'20'+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4)});
+ }));
+ ns.sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)||x.exp.localeCompare(y.exp)||Math.abs(x.k-b.spot)-Math.abs(y.k-b.spot)||x.k-y.k);
+ function side(a){return (a.length?fmtStrike(a[0].k)+' · '+a[0].exp.slice(5)+' '+exactK(a[0].v):'—')+'（合计 '+exactK(a.reduce((s,n)=>s+n.v,0))+'）'}
+ return {...b,heat,king:ns[0]||null,rankName:label,summary:label+' · 上方最强 '+side(ns.filter(n=>n.k>b.spot))+' · 下方最强 '+side(ns.filter(n=>n.k<b.spot))};
+}
 function heatHtml(b){
   var heat=b.heat||{labels:[],rows:[],exps:[]};
   var maxAbs=1;heat.rows.forEach(function(r){r[1].forEach(function(c){maxAbs=Math.max(maxAbs,Math.abs(cellVal(c)))})});
@@ -417,22 +431,22 @@ function heatHtml(b){
       r[1].map(function(c,ci){var v=cellVal(c);
         var isKing=b.king&&r[0]===b.king.k&&heat.exps[ci]===kingExp;
         var dark=Math.abs(v)/maxAbs<0.18;
-        return '<td class="cell'+(isKing?" king":dark?" dark-t":"")+(state.cellSel&&state.cellSel[0]===ri&&state.cellSel[1]===ci?" sel":"")+'" data-cell="'+ri+","+ci+'" style="background:'+cellColor(v,maxAbs)+'" title="'+fmtStrike(r[0])+" · "+esc(heat.labels[ci])+" · "+fmtK(v)+'">'+cellTxt(v)+(isKing?"*":"")+"</td>"}).join("")+"</tr>"}).join("")+
+        return '<td class="cell'+(isKing?" king":dark?" dark-t":"")+(state.cellSel&&state.cellSel[0]===ri&&state.cellSel[1]===ci?" sel":"")+'" data-cell="'+ri+","+ci+'" style="background:'+cellColor(v,maxAbs)+'" title="'+fmtStrike(r[0])+" · "+esc(heat.labels[ci])+" · "+exactK(v)+'">'+cellTxt(v)+(isKing?"*":"")+"</td>"}).join("")+"</tr>"}).join("")+
     "</tbody></table>";
   return '<section aria-label="Heatseeker"><div class="toolbar"><div class="seg" role="group" aria-label="热力指标">'+
     [["net","Net GEX"],["call","Call GEX"],["put","Put GEX"]].map(function(m){
       return '<button type="button" data-metric="'+m[0]+'" aria-pressed="'+(state.metric===m[0])+'">'+m[1]+"</button>"}).join("")+
     '</div><div class="legend"><span>Put 负</span><span class="bar"></span><span>Call 正</span><span>黑格* = King</span></div></div>'+
-    detail+table+
+    '<div class="seg"><button id="frontScope" aria-pressed="'+!!state.front+'">最近一期</button><button id="allScope" aria-pressed="'+!state.front+'">图内全部期限</button></div><p class="unit">'+esc(b.summary||"")+' · 按单格绝对值排名，合计不含平价档</p>'+detail+table+
     '<p class="unit">行 = 行权价（上→下递减），列 = 到期日，左侧箭头为现价所在行。每格 = 该行权价 × 到期日的敞口，单位 $K（M = 千 $K，如 1.4M = $1,400K）。GEX = ±γ × 持仓量 × 100 × 现价（Call 正、Put 负）。点任意格看明细。</p></section>';
 }
 function cellDetail(b){
   var heat=b.heat||{labels:[],rows:[]};
   if(!state.cellSel||!heat.rows[state.cellSel[0]])
-    return esc(b.symbol)+" 现价 <b>"+fmtPx(b.spot)+"</b> · 图内 "+heat.rows.length+" 个行权价 × "+heat.labels.length+" 个到期日 · 点任意格看明细。King 节点 <b>"+fmtStrike(b.king&&b.king.k)+"*</b>（"+fmtK(b.king&&b.king.v)+"）。";
+    return esc(b.symbol)+" 现价 <b>"+fmtPx(b.spot)+"</b> · 图内 "+heat.rows.length+" 个行权价 × "+heat.labels.length+" 个到期日 · 点任意格看明细。King 节点 <b>"+fmtStrike(b.king&&b.king.k)+"*</b>（"+exactK(b.king&&b.king.v)+"）。";
   var ri=state.cellSel[0],ci=state.cellSel[1],r=heat.rows[ri],c=r[1][ci];
-  var rowTotal=r[1].reduce(function(a,x){return a+x[0]+x[1]},0);
-  return "<b>"+fmtStrike(r[0])+"</b> · 到期 "+esc(heat.labels[ci])+"（距现价 "+distTxt(b,r[0]).replace("距现价 ","")+"）：Call GEX <b>"+fmtK(c[0])+"</b>，Put GEX <b>"+fmtK(c[1])+"</b>，Net <b>"+fmtK(c[0]+c[1])+"</b>。该行权价图内到期合计 Net GEX <b>"+fmtK(rowTotal)+"</b>。";
+  var rowTotal=r[1].reduce(function(a,x){return a+cellVal(x)},0);
+  return "<b>"+fmtStrike(r[0])+"</b> · 到期 "+esc(heat.labels[ci])+"（距现价 "+distTxt(b,r[0]).replace("距现价 ","")+"）：Call GEX <b>"+exactK(c[0])+"</b>，Put GEX <b>"+exactK(c[1])+"</b>，Net <b>"+exactK(c[0]+c[1])+"</b>。该行权价图内到期合计 "+b.rankName+" <b>"+exactK(rowTotal)+"</b>。";
 }
 /* ---------- FLOWSEEKER ---------- */
 function flowHtml(b){
@@ -525,7 +539,7 @@ function talonHtml(b){
     "</div></section>";
 }
 /* ---------- bind ---------- */
-function bindMain(b){
+function bindMain(b){if($("#frontScope"))["frontScope","allScope"].forEach(function(id){$("#"+id).onclick=function(){state.front=id==="frontScope";state.cellSel=null;renderMain()}});
   Array.prototype.forEach.call(document.querySelectorAll("[data-range]"),function(el){
     el.onclick=function(){state.range=+el.dataset.range;state.hover=null;renderMain()}});
   Array.prototype.forEach.call(document.querySelectorAll("[data-node]"),function(el){
