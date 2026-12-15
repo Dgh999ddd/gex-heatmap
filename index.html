@@ -196,12 +196,12 @@ body.atlasOn .main{padding:8px}
 .ax button[data-ax],.ax select{font:600 12px system-ui;color:#4c5770;padding:5px 9px;border-radius:5px;border:1px solid #dee4ee;background:white}
 .ax button[data-ax]:hover,.ax button[data-ax][aria-pressed=true],.axnode:hover,.axnode[aria-pressed=true]{background:#ece6ff;color:#5934aa;border-color:#d4c8ee}
 .axbar>div button[data-ax]{border:0;background:transparent}
-.axbody{display:grid;grid-template-columns:minmax(0,1fr) clamp(385px,33%,530px);gap:7px;margin-top:7px;align-items:start}
+.axbody{display:grid;grid-template-columns:minmax(0,1fr) clamp(265px,22%,330px);gap:7px;margin-top:7px;align-items:start}
 .axleft,.axright,.ax>.axbar{min-width:0;background:white;border:1px solid #dfe4ed;border-radius:9px;overflow:hidden}
 .axhero{border-bottom:1px solid #edf0f5;gap:10px}.axhero strong{font-size:14px}.axhero span{margin-left:auto;color:#69748b;font-size:11px}
 .ax #chart{height:clamp(410px,calc(100vh - 265px),950px);cursor:crosshair}
 .ax #readout{min-height:26px;padding:6px 12px;color:#506078;font:11px/1.5 Consolas,monospace}
-.axfoot{border-top:1px solid #edf0f5;color:#69748b}.axtint{margin-left:auto;color:#7437b7}.axtint b{color:#a56a00}
+.axfoot{border-top:1px solid #edf0f5;color:#69748b}.axtint{margin-left:auto;color:#2f6f8f}.axtint b{color:#5f8f4e}
 .axright{padding:5px;max-height:calc(100vh - 142px);overflow:auto}.axright>.axbar{padding:3px}.axright .tritop{padding:3px;gap:3px}.axright .tritop strong,.axright .unit{display:none}
 .axright .seg button{font-size:10px;padding:2px 5px;min-height:22px}.axright .triple{gap:3px}.axright .pane{padding:2px;border-radius:5px}
 .axright .pane header{padding:2px;gap:2px;font-size:10px}.axright .pane header select{padding:2px;font-size:11px;max-width:72px}
@@ -214,7 +214,11 @@ body.atlasOn .main{padding:8px}
 @media(max-width:970px){.axbody{grid-template-columns:minmax(0,1fr)}.axright{max-height:none}.axright .triple{grid-template-columns:repeat(3,minmax(0,1fr))}.axright .ribbon{max-height:400px}.ax #chart{height:470px}.ax .axhero span{margin-left:0}.axbar{gap:4px}.ax button[data-ax]{padding:5px 7px}}
 @media(max-width:480px){.axright .triple{display:flex;overflow-x:auto}.axright .pane{min-width:144px;flex:1}.ax #chart{height:380px}.axfoot span{font-size:10px}.ax #readout{min-height:42px}.axhero{gap:5px}.axhero strong{font-size:12px}body.atlasOn .main{padding:4px}}
 
-.ax .spectrum{background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725)}.ax .pin{background:#1a2030;color:white}.axleft{position:relative}.ax .triple{grid-template-columns:repeat(3,minmax(0,1fr))}</style>
+
+.axhead,.axkey{padding:8px 10px;font-size:12px;color:#536377}.axhead b{font-size:14px;color:#182b40}.axkey{padding-top:0;font-size:11px}.axrows{position:relative;overflow:auto;height:clamp(330px,calc(100vh - 220px),900px);scrollbar-width:thin}
+.axright .axnode{display:grid;grid-template-columns:35% 65%;gap:0;padding:0;border:0;border-radius:0;background:white;color:#28394d;text-align:right;font:12px/25px Consolas,monospace}
+.axnode b,.axnode strong{padding-right:8px;white-space:nowrap}.axnode .atspot{background:#233249;color:white}.axright .axnode:is(:hover,[aria-pressed=true]){outline:2px solid #172b40;outline-offset:-2px}.axnode strong{font-weight:600}
+.ax .pin{background:#1a2030;color:white}.axleft{position:relative}.ax .triple{grid-template-columns:repeat(3,minmax(0,1fr))}</style>
 </head>
 <body>
 <header class="topbar">
@@ -285,10 +289,6 @@ const extra={}, localBoards={};
 let trio=['QQQ','SPY','NVDA'], focusMode='spot',barsMode=false;
 function lookup(s){return (state.data.boards||{})[s]||localBoards[s]||extra[s]}
 function spectrum(v,lo,hi){
- if(state.mod==='atlas'){
-   const p=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]],t=hi===lo?2:Math.max(0,Math.min(4,4*(v-lo)/(hi-lo))),i=Math.min(3,Math.floor(t))
-   return 'background:rgb('+p[i].map((c,j)=>Math.round(c+(p[i+1][j]-c)*(t-i))).join(',')+');color:'+(t<2.1?'white':'#14211d')
- }
  var maxAbs=Math.max(Math.abs(lo),Math.abs(hi),1);
  if(!v)return 'background:#f7f7f7;color:#131828';
  var t=Math.min(1,Math.sqrt(Math.abs(v)/maxAbs));
@@ -470,7 +470,7 @@ function foot(){
   var u=(state.data&&state.data.universe)||[];
   return '<p class="foot">数据：CBOE 延迟报价（约 15 分钟延迟，持仓量 OI 为日终更新）+ 日K。日常 8 只（SPX / MU / QQQ / SPY / SOXX / NVDA / ANT / SPCX，列表里带绿点）每 15 分钟自动拉取一次，页面打开时拉取、之后每 15 分钟再拉；其余标的等日频快照推上来。标的池共 '+u.length+" 只。GEX = ±γ × 持仓量 × 100 × 现价（Call 正、Put 负，每 $1 口径）；权利金为合约级估算（成交量 × 最新价 × 100）。墙位、King、翻转位都只是参考位，不是价格会停下的预测，跳空穿墙、突破不回踩是常态，关键位下方是陷阱不是支撑。估算值仅供参考，不构成投资建议。</p>"}
 /* ---------- ATLAS ---------- */
-const axState={tf:'D',scope:'all',depth:5,wide:false,ma:true,levels:false,structure:true,mode:'三联',selected:null,minute:{},shift:0};
+const axState={tf:'D',scope:'all',depth:5,wide:false,ma:true,levels:false,structure:true,selected:null,minute:{},shift:0};
 function axGroup(list,key){
  const grouped=new Map()
  for(const x of list){
@@ -530,13 +530,15 @@ function atlasHtml(b){
  const btn=(k,l,on)=>'<button data-ax="'+k+'" aria-pressed="'+on+'">'+l+'</button>'
  const tf=[1,5,15,30,60].filter(x=>m&&x%m.min===0).map(x=>[String(x),x+'m']).concat([['D','日'],['W','周'],['M','月']])
  const toolbar='<div class="axbar"><strong>'+esc(b.symbol)+'</strong><b>'+fmtPx(b.spot)+'</b><span class="'+chgCls(b.chg)+'">'+chgTxt(b.chg)+'</span><div>'+tf.map(([k,v])=>btn('tf'+k,v,a.tf===k)).join('')+'</div><select id="axScope" aria-label="GEX 到期范围">'+choice('all','全期限合计')+choice('grid','热图最强单格')+choice('near','最近一期')+b.heat.exps.map((e,i)=>choice(e,b.heat.labels[i]+' 到期')).join('')+'</select>'+btn('depth',a.depth===1?'仅最大':'前 5 档',a.depth===1)+btn('ma','均线',a.ma)+btn('levels','墙位',a.levels)+btn('structure','BOS',a.structure)+btn('wide',a.wide?'退出放大':'放大图表',a.wide)+'</div>'
- const box='<div class="axleft"><div class="axhero">'+(king?'<strong style="color:'+(king.v<0?'#7337b5':'#a56a00')+'">★ 最大 |净 GEX|　'+fmtStrike(king.k)+'</strong><b>'+exactK(king.v)+'</b>　'+esc(king.exp)+' · '+distTxt(b,king.k):'暂无有效 GEX')+'<span>'+esc(b.asOf)+' · '+(b.symbol==='SPX'?'SPY ×10 代理':b.live?'延迟快照':'日频快照')+'</span></div><div id="readout"></div><canvas id="chart" aria-label="K 线、成交量与最新最大净 GEX 点线"></canvas><div class="axfoot">'+btn('in','＋',false)+btn('out','−',false)+btn('older','←',false)+btn('newer','→',false)+btn('reset','回到最新',false)+'<span>'+n+' 根可用 · '+(isNaN(+a.tf)?'日线源':'本地分时 · 美东')+'</span><span class="axtint">● 负 GEX　<b>● 正 GEX</b></span></div></div>'
- const side='<div class="axright"><div class="axbar">'+btn('三联','三联',a.mode==='三联')+btn('节点','节点',a.mode==='节点')+'</div>'+(a.mode==='三联'?triHtml():'<p>按绝对值排序 · 点击定位</p>'+list.slice(0,25).map((x,i)=>'<button class="axnode" data-price="'+x.k+'" aria-pressed="'+(x.k===a.selected)+'"><b>'+(i?'':'★ ')+fmtStrike(x.k)+'</b><span>'+esc(x.exp)+'</span><strong style="color:'+(x.v<0?'#7534b9':'#946500')+'">'+exactK(x.v)+'</strong></button>').join(''))+'</div>'
+ const box='<div class="axleft"><div class="axhero">'+(king?'<strong style="color:'+(king.v<0?'#2f6f8f':'#5f8f4e')+'">★ 最大 |净 GEX|　'+fmtStrike(king.k)+'</strong><b>'+exactK(king.v)+'</b>　'+esc(king.exp)+' · '+distTxt(b,king.k):'暂无有效 GEX')+'<span>'+esc(b.asOf)+' · '+(b.symbol==='SPX'?'SPY ×10 代理':b.live?'延迟快照':'日频快照')+'</span></div><div id="readout"></div><canvas id="chart" aria-label="K 线、成交量与最新最大净 GEX 点线"></canvas><div class="axfoot">'+btn('in','＋',false)+btn('out','−',false)+btn('older','←',false)+btn('newer','→',false)+btn('reset','回到最新',false)+'<span>'+n+' 根可用 · '+(isNaN(+a.tf)?'日线源':'本地分时 · 美东')+'</span><span class="axtint">● 负 GEX　<b>● 正 GEX</b></span></div></div>'
+ const limits=scaleRange(list.map(x=>x.v)),near=list.reduce((m,x)=>!m||Math.abs(x.k-b.spot)<Math.abs(m.k-b.spot)?x:m,null)
+ const side='<aside class="axright"><div class="axhead"><b>'+esc(b.symbol)+' · GEX 节点</b>　'+esc(a.scope==='grid'?'热图单格':king?.exp||'暂无数据')+'</div><div class="axkey">▶ 现价附近　 ★ 最大　 点击定位</div><div class="axrows">'+list.slice().sort((x,y)=>y.k-x.k).map(x=>'<button class="axnode" data-price="'+x.k+'" aria-pressed="'+(x.k===a.selected)+'"><b class="'+(x===near?'atspot':'')+'">'+(x===near?'▶ ':'')+fmtStrike(x.k)+'</b><strong style="'+spectrum(x.v,...limits)+'">'+(x===king?'★ ':'')+(a.scope==='grid'?esc(x.exp)+'　':'')+exactK(x.v)+'</strong></button>').join('')+'</div></aside>'
  return '<div class="ax">'+toolbar+'<div class="axbody">'+box+side+'</div><div class="axnote">点线为当前快照水平投影，不代表历史持仓。默认按全期限同一行权价净额的绝对值取最大，可切换为热图单格。周/月首尾可能为部分周期。'+(a.ma?' MA20 金 · MA50 蓝 · 日线 EMA200 灰，样本不足时隐藏。':'')+'</div><details class="axnote"><summary>导入 '+esc(b.symbol)+' 分钟 K 线 · TradingView CSV</summary>选择当前标的的 1 / 5 / 15 / 30 / 60 分钟 CSV，须含 time,open,high,low,close，可含 volume。仅使用美东 09:30–16:00 K 线，按可用粒度向上合并。文件只在此页面使用，GEX 仍使用网站最新快照。<input type="file" id="axFile" accept=".csv"><span id="axErr"></span></details></div>'
 }
 function bindAtlas(b){
  const a=axState
- if(a.mode==='三联')bindTri()
+ const rows=document.querySelector('.axrows'),focus=rows.querySelector('[aria-pressed=true]')||rows.querySelector('.atspot')?.parentElement
+ if(focus)rows.scrollTop=focus.offsetTop-rows.clientHeight/2+focus.offsetHeight/2
  const refresh=()=>{state.hover=null;renderMain()}
  $('#axScope').onchange=e=>{a.scope=e.target.value;a.selected=null;refresh()}
  $('#axFile').onchange=async e=>{try{let m=axCsv(await e.target.files[0].text(),b.symbol);if(board()!==b)return;a.minute[b.symbol]=m;a.tf=String(m.min);a.shift=0;state.range=64;refresh()}catch(err){if($('#axErr'))$('#axErr').textContent=err.message}}
@@ -548,7 +550,7 @@ function bindAtlas(b){
  else if(k==='older'||k==='newer')a.shift+=Math.max(1,Math.floor(state.range/3))*(k==='older'?1:-1)
  else if(k==='reset'){a.shift=0;state.range=64;a.selected=null}
  else if(k==='depth')a.depth=a.depth===1?5:1
- else if(k==='三联'||k==='节点')a.mode=k
+
  else a[k]=!a[k]
  refresh()
  })
@@ -583,7 +585,7 @@ function drawChart(b){
   for(const n of visible.slice().reverse()){
     if(n.k<lo||n.k>hi)continue
     const y=Y(n.k),major=n===winner
-    ctx.fillStyle=n.v<0?'#7733be':'#d99b0e';ctx.globalAlpha=major?0.92:n===picked?.8:.34
+    ctx.fillStyle=n.v<0?'#2f6f8f':'#5f8f4e';ctx.globalAlpha=major?0.92:n===picked?.8:.34
     for(let x=padL;x<padL+pw;x+=major?7:6){ctx.beginPath();ctx.arc(x,y,major?2.35:n===picked?2:1.35,0,Math.PI*2);ctx.fill()}
     ctx.globalAlpha=1
   }
@@ -659,11 +661,11 @@ function drawChart(b){
   ctx.strokeStyle='#29374c99';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(padL,ySpot);ctx.lineTo(W-padR,ySpot);ctx.stroke();ctx.setLineDash([])
   badge(W-padR,ySpot,b.spot.toFixed(2),'#233249')
   if(winner){
-    const y=Y(winner.k),color=winner.v<0?'#6d28ad':'#9c6500'
+    const y=Y(winner.k),color=winner.v<0?'#2f6f8f':'#5f8f4e'
     badge(padL,y,'★ '+fmtStrike(winner.k)+'   '+exactK(winner.v),color)
     if(Math.abs(y-ySpot)>22)badge(W-padR,y,String(winner.k),color)
   }
-  if(picked&&picked!==winner)badge(Math.max(padL,W-padR-70),Y(picked.k),fmtStrike(picked.k),picked.v<0?'#6d28ad':'#9c6500')
+  if(picked&&picked!==winner)badge(Math.max(padL,W-padR-70),Y(picked.k),fmtStrike(picked.k),picked.v<0?'#2f6f8f':'#5f8f4e')
   ctx.font='10px Consolas, monospace'
   /* date axis */
   ctx.fillStyle="#9a9a9a";ctx.textAlign="center";
