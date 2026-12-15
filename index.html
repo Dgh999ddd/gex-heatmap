@@ -190,11 +190,11 @@ table.heat td.cell.miss{background:#f1f3f7;color:#8b94a8;cursor:default}
 <body>
 <header class="topbar">
   <nav class="modules" aria-label="模块">
-    <button type="button" data-mod="talon" aria-pressed="false">Talon</button>
-    <button type="button" data-mod="atlas" aria-pressed="false">Atlas</button>
-    <button type="button" data-mod="heat" aria-pressed="true">Heatseeker</button>
-    <button type="button" data-mod="tri" aria-pressed="false">Trinity</button>
-    <button type="button" data-mod="flow" aria-pressed="false">Flowseeker</button>
+    <button type="button" data-mod="talon" aria-pressed="false">决断</button>
+    <button type="button" data-mod="atlas" aria-pressed="false">图谱</button>
+    <button type="button" data-mod="heat" aria-pressed="true">热力</button>
+    <button type="button" data-mod="tri" aria-pressed="false">三联</button>
+    <button type="button" data-mod="flow" aria-pressed="false">异动</button>
   </nav>
   <button type="button" class="symbtn" id="symBtn" aria-expanded="false">标的 MU ▾</button>
   <div class="snap" id="snap"></div>
@@ -276,7 +276,7 @@ function triHtml(){
  return '<button class="stripe" data-drill="'+s+'" data-k="'+p.k+'" '+(p===near?'data-spot ':'')+(p===king?'data-king ':'')+'><b class="'+(p===near?'pin':'')+'">'+p.k+'</b><span style="'+(p===king&&!barsMode?'background:#eef1f6;color:#192137;font-weight:bold;box-shadow:inset 0 0 0 1.5px #192137':style)+'">'+exactK(p.v)+(p===king?' ★':'')+'</span></button>'
  }).join('')+'</div><div class="scale">'+exactK(lo)+'<i class="spectrum"></i>'+exactK(hi)+'</div></article>'
  }).join('');
- return '<div class="tritop"><strong>Trinity　<small>各标的最近一期</small></strong><div class="seg">'+['net','call','put'].map((m,i)=>'<button data-metric="'+m+'" aria-pressed="'+(state.metric===m)+'">'+['Net GEX','Call','Put'][i]+'</button>').join('')+'</div><div class="seg">'+['热图','柱形','现价居中','King 居中'].map((l,i)=>'<button data-style="'+i+'" aria-pressed="'+[!barsMode,barsMode,focusMode==='spot',focusMode==='king'][i]+'">'+l+'</button>').join('')+'</div></div><div class="triple">'+panels+'</div><p class="unit">每栏独立色阶，★ 按本栏绝对值排名。点击某档查看该合约在 Heatseeker 中的明细。仅列出已有节点的标的。</p>'
+ return '<div class="tritop"><strong>三联　<small>各标的最近一期</small></strong><div class="seg">'+['net','call','put'].map((m,i)=>'<button data-metric="'+m+'" aria-pressed="'+(state.metric===m)+'">'+['Net GEX','Call','Put'][i]+'</button>').join('')+'</div><div class="seg">'+['热图','柱形','现价居中','King 居中'].map((l,i)=>'<button data-style="'+i+'" aria-pressed="'+[!barsMode,barsMode,focusMode==='spot',focusMode==='king'][i]+'">'+l+'</button>').join('')+'</div></div><div class="triple">'+panels+'</div><p class="unit">每栏独立色阶，★ 按本栏绝对值排名。点击某档查看该合约在 热力 中的明细。仅列出已有节点的标的。</p>'
 }
 function bindTri(){
  document.querySelectorAll('[data-tri]').forEach(el=>el.onchange=()=>{trio[el.dataset.tri]=el.value;renderMain()});
@@ -402,7 +402,7 @@ function renderMain(){
   var head='<div class="symhead"><span class="sym">'+esc(state.sym)+'</span><span class="name">'+esc(name)+"</span>";
   if(b&&b.source){
     let q=rankHeat(b);
-    el.innerHTML=head+'<b>'+fmtPx(b.spot)+'</b><span class="datatag">'+esc(b.source)+' · '+esc(b.asOf)+' · 仅有期权链，当前显示 Heatseeker · 未提供的一侧按 0 计</span></div>'+heatHtml(q)+importer();
+    el.innerHTML=head+'<b>'+fmtPx(b.spot)+'</b><span class="datatag">'+esc(b.source)+' · '+esc(b.asOf)+' · 仅有期权链，当前显示 热力 · 未提供的一侧按 0 计</span></div>'+heatHtml(q)+importer();
     bindMain(q);bindImport();return
   }
   if(b){head+='<span class="px num">'+fmtPx(b.spot)+'</span><span class="chg num '+chgCls(b.chg)+'">'+chgTxt(b.chg)+" 当日</span>"+
@@ -448,7 +448,7 @@ function atlasHtml(b){
       '<span class="nbar"><i style="width:'+Math.max(3,Math.abs(n.gex)/maxAbs*100)+'%"></i></span>'+
       '<span class="nr2"><span class="nrole">'+role+'</span><span>'+(n.dist>=0?"+":"")+Number(n.dist).toFixed(1)+"% · "+esc(n.side==="C"?"Call":"Put")+" · 到期 "+esc(String(n.exp).slice(5).replace("-","/"))+"</span></span></button>"}).join("")+
     '<div class="node-detail" id="nodeDetail">'+nodeDetail(b,nodes)+"</div></div>";
-  return '<section aria-label="Atlas"><div class="toolbar"><div class="seg" role="group" aria-label="K线范围">'+
+  return '<section aria-label="图谱"><div class="toolbar"><div class="seg" role="group" aria-label="K线范围">'+
     [[22,"近1月"],[64,"近3月"]].map(function(r){return '<button type="button" data-range="'+r[0]+'" aria-pressed="'+(state.range===r[0])+'">'+r[1]+"</button>"}).join("")+
     '</div><div class="legend"><span>当前 GEX 水平 · 金色正 / 紫色负</span><span><i style="display:inline-block;width:14px;border-top:2px solid #a8740a;vertical-align:middle;margin-right:4px"></i>MA20 <i style="display:inline-block;width:14px;border-top:2px solid #2f6f8f;vertical-align:middle;margin:0 4px 0 10px"></i>MA50 <i style="display:inline-block;width:14px;border-top:2px solid #666;vertical-align:middle;margin:0 4px 0 10px"></i>EMA200</span><span>摆动点 · BOS</span><span>前高 / 前低</span></div></div>'+
     '<div class="readout" id="readout">日K · 把鼠标或手指移到图上看每根K线</div>'+
@@ -608,7 +608,7 @@ function heatHtml(b){
         var dark=Math.abs(v)/maxAbs<0.18;
         return '<td class="cell'+(isKing?" king":dark?" dark-t":"")+(state.cellSel&&state.cellSel[0]===ri&&state.cellSel[1]===ci?" sel":"")+'" data-cell="'+ri+","+ci+'" style="'+spectrum(v,...limits)+'" title="'+fmtStrike(r[0])+" · "+esc(heat.labels[ci])+" · "+exactK(v)+'">'+exactK(v)+(isKing?" ★":"")+"</td>"}).join("")+"</tr>"}).join("")+
     "</tbody></table>";
-  return '<section aria-label="Heatseeker"><div class="toolbar"><div class="seg" role="group" aria-label="热力指标">'+
+  return '<section aria-label="热力"><div class="toolbar"><div class="seg" role="group" aria-label="热力指标">'+
     [["net","Net GEX"],["call","Call GEX"],["put","Put GEX"]].map(function(m){
       return '<button type="button" data-metric="'+m[0]+'" aria-pressed="'+(state.metric===m[0])+'">'+m[1]+"</button>"}).join("")+
     '</div><div class="legend"><span>'+exactK(limits[0])+'</span><i class="spectrum"></i><span>'+exactK(limits[1])+'</span><span>★ King</span></div></div>'+
@@ -627,7 +627,7 @@ function cellDetail(b){
 /* ---------- FLOWSEEKER ---------- */
 function flowHtml(b){
   var rows=b.flow||[];
-  if(!rows.length)return '<section aria-label="Flowseeker"><div class="empty">'+esc(b.symbol)+" 暂无期权成交流数据（指数本身没有合约级成交，或这次没推上来）。换 MU / QQQ 等标的看。</div></section>";
+  if(!rows.length)return '<section aria-label="异动"><div class="empty">'+esc(b.symbol)+" 暂无期权成交流数据（指数本身没有合约级成交，或这次没推上来）。换 MU / QQQ 等标的看。</div></section>";
   var cp=0,pp=0,cv=0,pv=0;
   rows.forEach(function(r){if(r[2]==="C"){cp+=r[6];cv+=r[3]}else{pp+=r[6];pv+=r[3]}});
   var ratio=cp>0?pp/cp:0;
@@ -635,7 +635,7 @@ function flowHtml(b){
     if(state.flowType!=="all"&&r[2]!==state.flowType)return false;
     return r[6]>=state.flowMin});
   var maxPrem=shown.length?shown[0][6]:1;
-  return '<section aria-label="Flowseeker"><div class="stats flowstats">'+
+  return '<section aria-label="异动"><div class="stats flowstats">'+
     stat("Call 权利金（前20合约）",fmtK(cp).replace("+",""),"成交量 "+commas(cv)+" 张","pos-c")+
     stat("Put 权利金（前20合约）",fmtK(pp).replace("+",""),"成交量 "+commas(pv)+" 张","neg-c")+
     stat("Put/Call 权利金比",ratio.toFixed(2),ratio>1.25?"Put 占优 · 偏防御":ratio<0.8?"Call 占优 · 偏进攻":"相对均衡")+
@@ -692,8 +692,8 @@ function talonHtml(b){
   var topGex=withNet.slice().sort(function(a,c){return Math.abs(c.net)-Math.abs(a.net)}).slice(0,5);
   var gainers=live.slice().sort(function(a,c){return (c.chg||-999)-(a.chg||-999)}).slice(0,5);
   var losers=live.slice().sort(function(a,c){return (a.chg||999)-(c.chg||999)}).slice(0,5);
-  return '<section aria-label="Talon"><div class="verdict"><div class="score '+(score<0?"down":score>0?"up":"")+'">'+(score>0?"+":"")+score+
-    '</div><div><h2>'+esc(b.symbol)+" · "+verdict+"</h2><p>Talon 规则评分（-100 ~ +100），由 gamma 环境、King 位置、期权流、均线与当日涨跌合成；是结构解读，不是价格预测。</p></div></div>"+
+  return '<section aria-label="决断"><div class="verdict"><div class="score '+(score<0?"down":score>0?"up":"")+'">'+(score>0?"+":"")+score+
+    '</div><div><h2>'+esc(b.symbol)+" · "+verdict+"</h2><p>决断规则评分（-100 ~ +100），由 gamma 环境、King 位置、期权流、均线与当日涨跌合成；是结构解读，不是价格预测。</p></div></div>"+
     '<div class="cols"><div class="panel"><h2>结构解读</h2><p>'+regime+"</p><p>"+flowTxt+"</p>"+
     "<p>图内敞口：现价上方 "+fmtK(above)+"、下方 "+fmtK(below)+"。King 节点（近月单格）在 "+fmtStrike(b.king&&b.king.k)+"（到期 "+esc((b.king&&b.king.exp)||"")+"，"+fmtK(b.king&&b.king.v)+"），是近月敞口最集中的一格；IV30 为 "+(b.iv30!=null?Number(b.iv30).toFixed(1):"—")+"。</p>"+
     "<p><b>情景：</b>站上 Call 墙 "+fmtStrike(b.cw)+"（"+distTxt(b,b.cw).replace("距现价 ","")+"）则上方对冲盘结构改变；跌破 Put 墙 "+fmtStrike(b.pw)+"（"+distTxt(b,b.pw).replace("距现价 ","")+"）则下方参考位失效、波动可能进一步放大。两种情况都可能跳空发生，不预设回踩。墙位只是参考位，不是支撑/阻力预测。</p></div>"+
