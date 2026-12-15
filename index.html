@@ -449,7 +449,7 @@ function atlasHtml(b){
     '<div class="node-detail" id="nodeDetail">'+nodeDetail(b,nodes)+"</div></div>";
   return '<section aria-label="Atlas"><div class="toolbar"><div class="seg" role="group" aria-label="K线范围">'+
     [[22,"近1月"],[64,"近3月"]].map(function(r){return '<button type="button" data-range="'+r[0]+'" aria-pressed="'+(state.range===r[0])+'">'+r[1]+"</button>"}).join("")+
-    '</div><div class="legend"><span>当前 GEX 水平 · 紫点负 / 绿点正</span><span><i style="display:inline-block;width:14px;border-top:2px solid #a8740a;vertical-align:middle;margin-right:4px"></i>MA20 <i style="display:inline-block;width:14px;border-top:2px solid #2f6f8f;vertical-align:middle;margin:0 4px 0 10px"></i>MA50 <i style="display:inline-block;width:14px;border-top:2px solid #666;vertical-align:middle;margin:0 4px 0 10px"></i>EMA200</span><span>摆动点 · BOS</span><span>前高 / 前低</span></div></div>'+
+    '</div><div class="legend"><span>当前 GEX 水平 · 蓝点负 / 绿点正</span><span><i style="display:inline-block;width:14px;border-top:2px solid #a8740a;vertical-align:middle;margin-right:4px"></i>MA20 <i style="display:inline-block;width:14px;border-top:2px solid #2f6f8f;vertical-align:middle;margin:0 4px 0 10px"></i>MA50 <i style="display:inline-block;width:14px;border-top:2px solid #666;vertical-align:middle;margin:0 4px 0 10px"></i>EMA200</span><span>摆动点 · BOS</span><span>前高 / 前低</span></div></div>'+
     '<div class="readout" id="readout">日K · 把鼠标或手指移到图上看每根K线</div>'+
     '<div class="atlas-grid"><div><div class="chartbox"><canvas id="chart" aria-label="'+esc(b.symbol)+' 日K线与 GEX 节点带"></canvas>'+pill+"</div>"+
     '<div class="levelkey"><span><i style="border-color:#4c7a3f"></i>Call 墙 '+fmtStrike(b.cw)+'</span>'+
@@ -488,7 +488,7 @@ function drawChart(b){
     ctx.fillStyle="rgba(128,45,202,"+(state.nodeSel===i?Math.min(0.55,a+0.18):a)+")";
     var thickness=2+9*Math.sqrt(Math.abs(n.gex)/maxAbs);
     ctx.fillRect(padL,y-thickness/2,pw,thickness);
-    ctx.fillStyle=n.gex<0?'#2f6f8f':'#5f8f4e';ctx.beginPath();ctx.arc(padL+pw-6,y,thickness/2,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(padL+pw-6,y,thickness/2,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=n.gex<0?'#2f6f8f':'#5f8f4e';ctx.lineWidth=1.8;ctx.stroke();
     ctx.fillStyle="rgba(91,33,182,.85)";ctx.font="10.5px sans-serif";ctx.textAlign="left";
     ctx.fillText(fmtStrike(n.k),padL+4,y-9);
   });
