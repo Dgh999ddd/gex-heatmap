@@ -254,7 +254,7 @@ return [...map.values()]
 }
 const extra={}, localBoards={};
 let trio=['QQQ','SPY','NVDA'], focusMode='spot',barsMode=false;
-function lookup(s){return state.data.boards[s]||localBoards[s]||extra[s]}
+function lookup(s){return (state.data.boards||{})[s]||localBoards[s]||extra[s]}
 function spectrum(v,lo,hi){
  var maxAbs=Math.max(Math.abs(lo),Math.abs(hi),1);
  if(!v)return 'background:#f7f7f7;color:#131828';
@@ -312,7 +312,7 @@ function bindImport(){
  try{
  const list=calculate(await ev.target.files[0].text()),staged={};
  for(let s of new Set(list.map(r=>r[1]))){
- if(!metaOf(s)||state.data.boards[s])throw Error(s+' 不在可补充的标的中');
+ if(!metaOf(s)||(state.data.boards||{})[s])throw Error(s+' 不在可补充的标的中');
  let rs=list.filter(r=>r[1]===s),exps=[...new Set(rs.map(r=>r[4]))].sort().slice(0,8),ks=[...new Set(rs.filter(r=>exps.includes(r[4])).map(r=>r[3]))].sort((a,b)=>b-a),map=new Map(rs.map(r=>[r[3]+'|'+r[4],r]));
  let rows=ks.map(k=>[k,exps.map(d=>{let r=map.get(k+'|'+d);return r?[r.C||0,r.P||0]:null})]);
  staged[s]=cleanBoard(s,{spot:rs[0][2],asOf:rs[0][0],heat:{rows,exps:exps.map(e=>e.replaceAll('-','').slice(2))}},'本地 CSV');
