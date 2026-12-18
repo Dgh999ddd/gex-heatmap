@@ -18,7 +18,7 @@
   "source": "CBOE delayed quotes (~15 min delay); SPX = SPY x10; flip/net GEX: gammaflip.io; IG: browser read only",
   "errors": [],
   "session": "夜盘",
-  "png_rev": "5758d948"
+  "png_rev": "c03936ed"
  },
  "ig": {
   "sell": 7062.58,
@@ -29,7 +29,7 @@
   "age_min": 478
  },
  "render": {
-  "date_label": "12/17 周四",
+  "date_label": "12/18 周五",
   "session": "夜盘",
   "headline": "夜盘站在 Call 墙上，陷阱在 6,890",
   "sub": "夜盘 ~7,174 · 已过 7,050 第一目标 124 点 · 离翻转位 7,201 差 27 点",
