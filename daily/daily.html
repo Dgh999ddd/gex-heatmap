@@ -6,34 +6,35 @@
 <meta name="color-scheme" content="dark">
 <title>SPX × GAMMA 日报 · 实时工作台</title>
 <style>
-*{{box-sizing:border-box}}
-:root{{--bg:#0D1017;--panel:#161A24;--edge:#2A3142;--txt:#F2F4F8;
---mut:#9AA3B2;--faint:#6B7484;--teal:#5FA8A0;--amber:#D9A05B;--rose:#C97B84}}
-html{{background:var(--bg)}}
-body{{margin:0;background:var(--bg);color:var(--txt);
+*{box-sizing:border-box}
+:root{--bg:#0D1017;--panel:#161A24;--edge:#2A3142;--txt:#F2F4F8;
+--mut:#9AA3B2;--faint:#6B7484;--teal:#5FA8A0;--amber:#D9A05B;--rose:#C97B84}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--txt);
 font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;
--webkit-font-smoothing:antialiased}}
-.wrap{{max-width:1120px;margin:0 auto;padding:28px 20px 40px}}
-h1{{font-size:22px;margin:0 0 6px;font-weight:700}}
-h1 span{{color:var(--teal);font-size:15px;margin-left:8px}}
-.meta,.ig,.warn{{font-size:13px;line-height:1.9;color:var(--mut)}}
-.meta b{{color:var(--txt);font-weight:600}}
-.ig b{{color:var(--amber);font-weight:600}}
-.warn{{color:var(--amber)}}
-.warn b{{font-weight:700}}
-img.chart{{display:block;width:100%;height:auto;margin-top:18px;
-border:1px solid var(--edge);border-radius:10px;background:#000}}
-.foot{{margin-top:16px;font-size:12px;line-height:1.9;color:var(--faint)}}
-button{{font:inherit;cursor:pointer;color:var(--txt);background:var(--panel);
-border:1px solid var(--edge);border-radius:6px;padding:6px 12px}}
-button:hover{{border-color:var(--teal)}}
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:22px;margin:0 0 6px;font-weight:700}
+h1 span{color:var(--teal);font-size:15px;margin-left:8px}
+.sess{display:inline-block;font-size:13px;font-weight:700;margin-left:10px;padding:2px 10px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);background:transparent;vertical-align:3px}
+.meta,.ig,.warn{font-size:13px;line-height:1.9;color:var(--mut)}
+.meta b{color:var(--txt);font-weight:600}
+.ig b{color:var(--amber);font-weight:600}
+.warn{color:var(--amber)}
+.warn b{font-weight:700}
+img.chart{display:block;width:100%;height:auto;margin-top:18px;
+border:1px solid var(--edge);border-radius:10px;background:#000}
+.foot{margin-top:16px;font-size:12px;line-height:1.9;color:var(--faint)}
+button{font:inherit;cursor:pointer;color:var(--txt);background:var(--panel);
+border:1px solid var(--edge);border-radius:6px;padding:6px 12px}
+button:hover{border-color:var(--teal)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>SPX × GAMMA 日报 <span>实时工作台 · 每 15 分钟刷新</span></h1>
+<h1>SPX × GAMMA 日报 <span>实时工作台 · 每 15 分钟刷新</span><span class="sess" id="sess">夜盘</span></h1>
 <div class="meta" id="meta">数据时间 <b>2026-12-18 05:10</b>（北京时间） · CBOE 延迟约 15 分钟 · 下次更新 <b id="cd">--:--</b></div>
-<div class="ig" id="ig">IG 盘前价 <b>~7,062.28</b>（SELL 7062.58 / BUY 7061.98，2026-12-17 21:12 读数，可能滞后）</div>
+<div class="ig" id="ig">IG 夜盘价 <b>~7,062.28</b>（SELL 7062.58 / BUY 7061.98，2026-12-17 21:12 读数，可能滞后）</div>
 <div class="warn" id="warn" hidden></div>
 <img class="chart" id="chart" src="daily.png?t=2026-12-18 05:10" alt="SPX × GAMMA 日报">
 <div class="foot">SPX = SPY CBOE 延迟价 ×10 · CBOE 延迟约 15 分钟 · 收盘概率自算 · 仅供参考，不构成投资建议<br>
@@ -42,28 +43,31 @@ button:hover{{border-color:var(--teal)}}
 <script>
 "use strict";
 var nextAt = 315;
-function bjParts(d){var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(d);var o={{}};p.forEach(function(x){{o[x.type]=x.value}});return o;}
-function tick(){var now=new Date();var bj=new Date(now.getTime()+(480+now.getTimezoneOffset())*60000);
+function etParts(d){var p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);var o={};p.forEach(function(x){o[x.type]=x.value});return o;}
+function sessionLabel(d){var p=etParts(d||new Date());if(p.weekday==="Sat"||p.weekday==="Sun")return "休市";var m=(+p.hour)*60+(+p.minute);if(m<240)return "夜盘";if(m<570)return "盘前";if(m<960)return "盘中";if(m<1200)return "盘后";return "夜盘";}
+function showSession(){var el=document.getElementById("sess");if(el)el.textContent=sessionLabel();}
+function bjParts(d){var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(d);var o={};p.forEach(function(x){o[x.type]=x.value});return o;}
+function tick(){showSession();var now=new Date();var bj=new Date(now.getTime()+(480+now.getTimezoneOffset())*60000);
 var target=new Date(bj);target.setHours(0,0,0,0);target.setMinutes(nextAt);
 if(target<=bj)target.setDate(target.getDate()+1);
 var s=Math.max(0,Math.floor((target-bj)/1000));
 var el=document.getElementById("cd");if(el)el.textContent=Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60);}
-function loadData(){fetch("daily.json?t="+Date.now(),{{cache:"no-store"}}).then(function(r){{return r.json()}}).then(function(d){{
-var m=d.meta||{{}};
+function loadData(){fetch("daily.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+var m=d.meta||{};
 var meta=document.getElementById("meta");
 meta.innerHTML="数据时间 <b>"+m.updated_at_beijing+"</b>（北京时间） · CBOE 延迟约 15 分钟 · 下次更新 <b id=\"cd\">--:--</b>";
 var ig=document.getElementById("ig");
-if(d.ig){{ig.innerHTML="IG 盘前价 <b>~"+d.ig.mid.toLocaleString("en-US")+"</b>（SELL "+d.ig.sell+" / BUY "+d.ig.buy+"，"+d.ig.read_at_beijing+" 读数"+(d.ig.stale?"，可能滞后":"")+"）";}}
-else{{ig.textContent="IG 价：暂无浏览器读数";}}
+if(d.ig){ig.innerHTML="IG "+sessionLabel()+"价 <b>~"+d.ig.mid.toLocaleString("en-US")+"</b>（SELL "+d.ig.sell+" / BUY "+d.ig.buy+"，"+d.ig.read_at_beijing+" 读数"+(d.ig.stale?"，可能滞后":"")+"）";}
+else{ig.textContent="IG 价：暂无浏览器读数";}
 var warn=document.getElementById("warn");
-if(m.spx_stale){{warn.hidden=false;warn.innerHTML="<b>注意：</b> SPY 延迟报价可能滞后（"+m.spy_asof_beijing+"），SPX 以该报价 ×10 折算，仅供参考。";}}
-else{{warn.hidden=true;}}
+if(m.spx_stale){warn.hidden=false;warn.innerHTML="<b>注意：</b> SPY 延迟报价可能滞后（"+m.spy_asof_beijing+"），SPX 以该报价 ×10 折算，仅供参考。";}
+else{warn.hidden=true;}
 var img=document.getElementById("chart");
 var u="daily.png?t="+encodeURIComponent(m.updated_at_beijing||Date.now());
 if(img.getAttribute("src")!==u)img.src=u;
 nextAt=m.next_update_min;tick();
-}}).catch(function(){{}});}
-document.getElementById("refreshBtn").onclick=function(){{loadData();}};
+}).catch(function(){});}
+document.getElementById("refreshBtn").onclick=function(){loadData();};
 setInterval(tick,1000);setInterval(loadData,60000);tick();
 </script>
 </body>
