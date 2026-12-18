@@ -18,7 +18,7 @@
   "source": "CBOE delayed quotes (~15 min delay); SPX = SPY x10; flip/net GEX: gammaflip.io; IG: browser read only",
   "errors": [],
   "session": "夜盘",
-  "png_rev": "c03936ed"
+  "png_rev": "aa988741"
  },
  "ig": {
   "sell": 7062.58,
@@ -31,7 +31,7 @@
  "render": {
   "date_label": "12/18 周五",
   "session": "夜盘",
-  "headline": "夜盘站在 Call 墙上，陷阱在 6,890",
+  "headline": "夜盘站在 Call 墙上，离翻转位 7,201 差 27 点",
   "sub": "夜盘 ~7,174 · 已过 7,050 第一目标 124 点 · 离翻转位 7,201 差 27 点",
   "spx_price_text": "~7,174",
   "spx_source_line": "CBOE 延迟报价 · SPY ×10 · 05:09 北京时间",
@@ -293,7 +293,7 @@
   "watch": "初请失业金 8:30 ET（21:30 北京时间）· 待定房屋销售 10:00 ET",
   "calendar_1": "MU 财报 12/17 盘后 · Nike 财报盘后 · 季度到期 12/18",
   "calendar_2": "约 53% gamma 周五到期 · 12/18 straddle ±107（6,867–7,081）",
-  "bottom_line": "夜盘站在 6,975 Call 墙上方，陷阱在 6,890，翻转位在 7,201。",
+  "bottom_line": "夜盘站在 6,975 Call 墙上方，翻转位在 7,201，陷阱在 6,890。",
   "flow": {
    "subtitle": "点位按夜盘 ~7,174 换算 · 参考测算（gammaflip 12-16 净 GEX 折算）",
    "rows": [
