@@ -33,16 +33,16 @@ button:hover{border-color:var(--teal)}
 <body>
 <div class="wrap">
 <h1>SPX × GAMMA 日报 <span>实时工作台 · 每 15 分钟刷新</span><span class="sess" id="sess">盘前</span></h1>
-<div class="meta" id="meta">数据时间 <b>2026-12-23 17:25</b>（北京时间） · CBOE 延迟约 15 分钟 · 下次更新 <b id="cd">--:--</b></div>
-<div class="ig" id="ig">IG 盘前价 <b>~7,163.58</b>（SELL 7163.88 / BUY 7163.28，2026-12-18 11:39 读数，可能滞后）</div>
+<div class="meta" id="meta">数据时间 <b>2026-12-23 17:40</b>（北京时间） · CBOE 延迟约 15 分钟 · 下次更新 <b id="cd">--:--</b></div>
+<div class="ig" id="ig">IG 盘前价 <b>~7,328.62</b>（SELL 7328.92 / BUY 7328.32，2026-12-23 17:31 读数）</div>
 <div class="warn" id="warn" hidden></div>
-<img class="chart" id="chart" src="daily.png?t=2026-12-23 17:25-723a0075" alt="SPX × GAMMA 日报">
+<img class="chart" id="chart" src="daily.png?t=2026-12-23 17:40-e6630659" alt="SPX × GAMMA 日报">
 <div class="foot">SPX = SPY CBOE 延迟价 ×10 · CBOE 延迟约 15 分钟 · 收盘概率自算 · 仅供参考，不构成投资建议<br>
 <button type="button" id="refreshBtn">立即刷新</button></div>
 </div>
 <script>
 "use strict";
-var nextAt = 1050;
+var nextAt = 1065;
 function etParts(d){var p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);var o={};p.forEach(function(x){o[x.type]=x.value});return o;}
 function sessionLabel(d){var p=etParts(d||new Date());if(p.weekday==="Sat"||p.weekday==="Sun")return "休市";var m=(+p.hour)*60+(+p.minute);if(m<240)return "夜盘";if(m<570)return "盘前";if(m<960)return "盘中";if(m<1200)return "盘后";return "夜盘";}
 function showSession(){var el=document.getElementById("sess");if(el)el.textContent=sessionLabel();}
