@@ -306,16 +306,17 @@ function triHtml(){
  const panels=trio.map((s,j)=>{
  if(!options.some(m=>m.symbol===s))s=trio[j]=options.find(m=>!trio.includes(m.symbol))?.symbol||options[0]?.symbol;
  const b=lookup(s);if(!b)return '<div class="pane">暂无节点</div>';
- const h=b.heat,points=h.rows.filter(r=>r[1][0]).map(r=>({k:r[0],v:cellVal(r[1][0])})),rank=points.filter(p=>p.v).sort((a,c)=>Math.abs(c.v)-Math.abs(a.v)||Math.abs(a.k-b.spot)-Math.abs(c.k-b.spot)||a.k-c.k);
+ const h=b.heat,rows=(state.triVex&&h.vex_rows)||h.rows,points=rows.filter(r=>r[1][0]).map(r=>({k:r[0],v:cellVal(r[1][0])})),rank=points.filter(p=>p.v).sort((a,c)=>Math.abs(c.v)-Math.abs(a.v)||Math.abs(a.k-b.spot)-Math.abs(c.k-b.spot)||a.k-c.k);
  const king=rank[0],near=points.reduce((a,p)=>!a||Math.abs(p.k-b.spot)<Math.abs(a.k-b.spot)?p:a,null),[lo,hi]=scaleRange(points.map(p=>p.v));
  return '<article class="pane"><header><select aria-label="面板 '+(j+1)+' 标的" data-tri="'+j+'">'+options.map(m=>'<option '+(m.symbol===s?'selected':'')+'>'+esc(m.symbol)+'</option>').join('')+'</select><b>'+fmtPx(b.spot)+'</b><span class="'+chgCls(b.chg)+'">'+chgTxt(b.chg)+'</span></header><small>'+esc(h.labels[0])+' 到期 · '+esc(b.asOf)+'</small><small>★ King '+(king?fmtStrike(king.k)+' · '+exactK(king.v)+' · '+distTxt(b,king.k):'—')+'</small><div class="ribbon">'+points.map(p=>{
  const style=barsMode?'background:linear-gradient(to right,'+(p.v<0?'#a9c8d8':'#a5e6ce')+' '+Math.abs(p.v)/(Math.max(-lo,hi)||1)*100+'%,#f5f6fa 0);color:#18223b':spectrum(p.v,lo,hi);
  return '<button class="stripe" data-drill="'+s+'" data-k="'+p.k+'" '+(p===near?'data-spot ':'')+(p===king?'data-king ':'')+'><b class="'+(p===near?'pin':'')+'">'+p.k+'</b><span style="'+(p===king&&!barsMode?(state.mod==='atlas'?'background:#440154;color:white;font-weight:bold':'background:#eef1f6;color:#192137;font-weight:bold;box-shadow:inset 0 0 0 1.5px #192137'):style)+'">'+exactK(p.v)+(p===king?' ★':'')+'</span></button>'
  }).join('')+'</div><div class="scale">'+exactK(lo)+'<i class="spectrum"></i>'+exactK(hi)+'</div></article>'
  }).join('');
- return '<div class="tritop"><strong>三联　<small>各标的最近一期</small></strong><div class="seg">'+['net','call','put'].map((m,i)=>'<button data-metric="'+m+'" aria-pressed="'+(state.metric===m)+'">'+['Net GEX','Call','Put'][i]+'</button>').join('')+'</div><div class="seg">'+['热图','柱形','现价居中','King 居中'].map((l,i)=>'<button data-style="'+i+'" aria-pressed="'+[!barsMode,barsMode,focusMode==='spot',focusMode==='king'][i]+'">'+l+'</button>').join('')+'</div></div><div class="triple">'+panels+'</div><p class="unit">每栏独立色阶，★ 按本栏绝对值排名。点击某档查看该合约在 热力 中的明细。仅列出已有节点的标的。</p>'
+ return '<div class="tritop"><strong>三联　<small>各标的最近一期</small></strong><div class="seg"><button data-trivex="gex" aria-pressed="'+(!state.triVex)+'">GEX</button><button data-trivex="vex" aria-pressed="'+(!!state.triVex)+'">VEX</button></div><div class="seg">'+['net','call','put'].map((m,i)=>'<button data-metric="'+m+'" aria-pressed="'+(state.metric===m)+'">'+(state.triVex?['Net VEX','Call VEX','Put VEX'][i]:['Net GEX','Call','Put'][i])+'</button>').join('')+'</div><div class="seg">'+['热图','柱形','现价居中','King 居中'].map((l,i)=>'<button data-style="'+i+'" aria-pressed="'+[!barsMode,barsMode,focusMode==='spot',focusMode==='king'][i]+'">'+l+'</button>').join('')+'</div></div><div class="triple">'+panels+'</div><p class="unit">每栏独立色阶，★ 按本栏绝对值排名。点击某档查看该合约在 热力 中的明细。仅列出已有节点的标的。</p>'
 }
 function bindTri(){
+ document.querySelectorAll('[data-trivex]').forEach(el=>el.onclick=()=>{state.triVex=el.dataset.trivex==='vex';renderMain()});
  document.querySelectorAll('[data-tri]').forEach(el=>el.onchange=()=>{trio[el.dataset.tri]=el.value;renderMain()});
  document.querySelectorAll('[data-style]').forEach(el=>el.onclick=()=>{let i=+el.dataset.style;if(i<2)barsMode=!!i;else focusMode=i===2?'spot':'king';renderMain()});
  document.querySelectorAll('[data-drill]').forEach(el=>el.onclick=()=>{
