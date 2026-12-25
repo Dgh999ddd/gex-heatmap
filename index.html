@@ -381,7 +381,7 @@ function loadData(manual){
     if(!d.boards[state.sym]&&!metaOf(state.sym))state.sym="MU";
   }).catch(function(){
     state.nextAt=Date.now()+15*60*1000;
-  }).then(function(){state.fetching=false;renderAll()});
+  }).then(function(){state.fetching=false;renderAll();if(state.mod==="heat")centerHeatSpot()});
 }
 setInterval(function(){if(Date.now()>=state.nextAt)loadData(false);else renderSnap()},1000);
 /* ---------- chrome ---------- */
@@ -944,7 +944,7 @@ function bindMain(b){if($("#frontScope"))["frontScope","allScope"].forEach(funct
   Array.prototype.forEach.call(document.querySelectorAll("[data-mini]"),function(el){
     el.onclick=function(){selectSym(el.dataset.mini)}});
 }
-function centerHeatSpot(){var hw=document.querySelector('.heatwrap'),sr=hw&&hw.querySelector('tr.spotrow');if(hw&&sr)hw.scrollTop=sr.getBoundingClientRect().top-hw.getBoundingClientRect().top+hw.scrollTop-hw.clientHeight/2+sr.offsetHeight/2}
+function centerHeatSpot(){requestAnimationFrame(function(){requestAnimationFrame(function(){var hw=document.querySelector('.heatwrap'),sr=hw&&hw.querySelector('tr.spotrow');if(hw&&sr)hw.scrollTop=sr.getBoundingClientRect().top-hw.getBoundingClientRect().top+hw.scrollTop-hw.clientHeight/2+sr.offsetHeight/2})})}
 function renderAll(){renderSnap();renderSide();renderMain()}
 Array.prototype.forEach.call(document.querySelectorAll("[data-mod]"),function(el){
   el.onclick=function(){state.mod=el.dataset.mod;state.hover=null;$("#side").classList.remove("open");$("#symBtn").setAttribute("aria-expanded","false");
