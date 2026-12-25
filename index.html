@@ -218,7 +218,7 @@ body.atlasOn .main{padding:8px}
 @media(max-width:480px){.axright .triple{display:flex;overflow-x:auto}.axright .pane{min-width:144px;flex:1}.ax #chart{height:380px}.axfoot span{font-size:10px}.ax #readout{min-height:42px}.axhero{gap:5px}.axhero strong{font-size:12px}body.atlasOn .main{padding:4px}}
 
 
-.axhead,.axkey{padding:8px 10px;font-size:12px;color:#536377}.axhead b{font-size:14px;color:#182b40}.axkey{padding-top:0;font-size:11px}.axrows{position:relative;overflow:auto;height:clamp(330px,calc(100vh - 220px),900px);scrollbar-width:thin}
+.axhead,.axkey{padding:8px 10px;font-size:12px;color:#536377}.axhead b{font-size:14px;color:#182b40}.axkey{padding-top:0;font-size:11px}.axctl{display:flex;gap:8px;align-items:center;padding:0 10px 8px;flex-wrap:wrap}.axctl .seg{gap:12px}.axctl .seg button{font-size:11px;padding:2px 0;min-height:24px}.axctl select{font-size:12px;padding:4px 6px;border:1px solid #dfe4ed;border-radius:6px;background:white;color:#28394d;max-width:150px}.axrows{position:relative;overflow:auto;height:clamp(330px,calc(100vh - 220px),900px);scrollbar-width:thin}
 .axright .axnode{display:grid;grid-template-columns:35% 65%;gap:0;padding:0;border:0;border-radius:0;background:white;color:#28394d;text-align:right;font:12px/25px Consolas,monospace}
 .axnode b,.axnode strong{padding-right:8px;white-space:nowrap}.axnode .atspot{background:#233249;color:white}.axright .axnode:is(:hover,[aria-pressed=true]){outline:2px solid #172b40;outline-offset:-2px}.axnode strong{font-weight:600}
 .ax .pin{background:#1a2030;color:white}.axleft{position:relative}.ax .triple{grid-template-columns:repeat(3,minmax(0,1fr))}.ax>.axbar{overflow:visible;position:relative;z-index:10;gap:7px}.axmenu{position:relative;display:inline-block}.axmenu summary,.axpop button,.axpop label,#retryY{cursor:pointer;font:13px system-ui;color:#22324a;border:0;background:white;padding:7px 11px;border-radius:5px;list-style:none}.axmenu summary{font-weight:600;background:#f4f6fa}.axmenu[open] summary,.axmenu summary:hover,.axpop button:hover,.axpop label:hover,.axpop button[aria-pressed=true]{background:#edf2fa;color:#1e528f}
@@ -475,7 +475,7 @@ function foot(){
   var u=(state.data&&state.data.universe)||[];
   return '<p class="foot">数据：CBOE 延迟报价（约 15 分钟延迟，持仓量 OI 为日终更新）+ 日K。日常 8 只（SPX / MU / QQQ / SPY / SOXX / NVDA / ANT / SPCX，列表里带绿点）每 15 分钟自动拉取一次，页面打开时拉取、之后每 15 分钟再拉；其余标的等日频快照推上来。标的池共 '+u.length+" 只。GEX = ±γ × 持仓量 × 100 × 现价（Call 正、Put 负，每 $1 口径；× 现价 × 0.01 即每 1% 口径；正负号是做市商持仓方向假设，OI 本身无法还原真实净头寸）；权利金为合约级估算（成交量 × 最新价 × 100）。墙位、King、翻转位都只是参考位，不是价格会停下的预测，跳空穿墙、突破不回踩是常态，关键位下方是陷阱不是支撑。估算值仅供参考，不构成投资建议。</p>"}
 /* ---------- ATLAS ---------- */
-const axState={tf:'15',scope:'all',depth:5,wide:false,ma:true,levels:false,structure:false,selected:null,minute:{},shift:0};
+const axState={tf:'15',scope:'all',metric:'gex',depth:5,wide:false,ma:true,levels:false,structure:false,selected:null,minute:{},shift:0};
 const yc={},studies={'MA 20':'#b27a0e','MA 50':'#337aac','EMA 9':'#cc5775','EMA 21':'#7853be','EMA 200':'#667080','BOLL 20':'#5479bf','VWAP':'#11948b','成交量':'#6f8291'}
 let activeStudies=new Set(['MA 20','成交量']),favTF=new Set(['1','5','15','60','D'])
 try{const x=JSON.parse(localStorage.atlasPrefs);activeStudies=new Set(x.st);favTF=new Set(x.fav);axState.tf=x.tf}catch{}
@@ -545,11 +545,14 @@ function axSeries(b,tf){
  const m=(+tf>=60&&y?.h)?y.h:(axState.minute[b.symbol]||y?.m);if(!m||+tf%m.min)return []
  return axGroup(m.data,x=>x.d.slice(0,10)+'/'+Math.floor((x.minutes-570)/Number(tf))).map(x=>({...x,d:x.start,start:undefined}))
 }
-function axRank(b,scope){
+function axRank(b,scope,metric){
  let list=[]
- if(scope==='all'&&b.nodes?.length)list=b.nodes.map(n=>({k:n.k,v:n.gex,exp:'全期限'}))
+ const vex=metric==='vex'
+ if(scope==='all'&&!vex&&b.nodes?.length)list=b.nodes.map(n=>({k:n.k,v:n.gex,exp:'全期限'}))
+ else if(scope==='all'&&vex&&b.vex_nodes?.length)list=b.vex_nodes.map(n=>({k:n.k,v:n.vex,exp:'全期限'}))
  else if(b.heat){
-  b.heat.rows.forEach(([k,cs])=>cs.forEach((c,i)=>{
+  const rows=vex&&b.heat.vex_rows?b.heat.vex_rows:b.heat.rows
+  rows.forEach(([k,cs])=>cs.forEach((c,i)=>{
    if(!c||scope!=='grid'&&scope!=='all'&&i!==(scope==='near'?0:b.heat.exps.indexOf(scope)))return
    list.push({k,v:c[0]+c[1],exp:b.heat.labels[i],i})
   }))
@@ -579,17 +582,17 @@ function axCsv(text,symbol){
  return {data,min}
 }
 function atlasHtml(b){
- const a=axState,m=a.minute[b.symbol];if(a.symbol===b.symbol&&a.selected&&!axRank(b,a.scope).some(n=>n.k===a.selected))a.selected=null
+ const a=axState,m=a.minute[b.symbol];if(a.symbol===b.symbol&&a.selected&&!axRank(b,a.scope,a.metric).some(n=>n.k===a.selected))a.selected=null
  if(a.symbol!==b.symbol){a.symbol=b.symbol;a.selected=null;a.shift=0;a.scope='all';}
  if(a.scope!=='near'&&a.scope!=='all'&&a.scope!=='grid'&&!b.heat.exps.includes(a.scope))a.scope='all'
- const list=axRank(b,a.scope),king=list[0],n=axSeries(b,a.tf).length
+ const list=axRank(b,a.scope,a.metric),king=list[0],n=axSeries(b,a.tf).length
  const choice=(v,label)=>'<option value="'+v+'" '+(v===a.scope?'selected':'')+'>'+label+'</option>'
  const btn=(k,l,on)=>'<button data-ax="'+k+'" aria-pressed="'+on+'">'+l+'</button>'
  const y=yc[b.symbol],md=+a.tf?(m?.data||y?.m?.data):y?.daily,feed=(+a.tf&&m?'CSV':md?.length?'Yahoo Finance':y?.err?'Yahoo 暂不可用':y?.time?'站内日线':'Yahoo 加载中')+(md?.length?' · '+esc(md.at(-1).d)+' ET':'')+(y?.err&&md?.length?' · 缓存未刷新':'')
  const toolbar='<div class="axbar"><strong>'+esc(b.symbol)+'</strong><b title="期权快照价格">GEX '+fmtPx(b.spot)+'</b><span class="'+chgCls(b.chg)+'">'+chgTxt(b.chg)+'</span>'+chartTools(a)+'<select id="axScope" aria-label="GEX 到期范围">'+choice('all','全期限合计')+choice('grid','热图最强单格')+choice('near','最近一期')+b.heat.exps.map((e,i)=>choice(e,b.heat.labels[i]+' 到期')).join('')+'</select>'+btn('depth',a.depth===1?'仅最大':'前 5 档',a.depth===1)+btn('levels','墙位',a.levels)+btn('structure','BOS',a.structure)+btn('wide',a.wide?'退出放大':'放大图表',a.wide)+'</div>'
- const box='<div class="axleft"><div class="axhero">'+(king?'<strong style="color:'+(king.v<0?'#2f6f8f':'#5f8f4e')+'">★ 最大 |净 GEX|　'+fmtStrike(king.k)+'</strong><b>'+exactK(king.v)+'</b>　'+esc(king.exp)+' · '+distTxt(b,king.k):'暂无有效 GEX')+'<span>'+esc(b.asOf)+' · '+(b.live?'延迟快照':'日频快照')+'</span></div><div id="readout"></div><canvas id="chart" aria-label="K 线、成交量与最新最大净 GEX 点线"></canvas><div class="axfoot">'+btn('in','＋',false)+btn('out','−',false)+btn('older','←',false)+btn('newer','→',false)+btn('reset','回到最新',false)+'<span>'+n+' 根可用 · '+feed+' <button id="retryY">刷新 Yahoo</button>'+'</span><span class="axtint">● 负 GEX　<b>● 正 GEX</b></span></div></div>'
+ const box='<div class="axleft"><div class="axhero">'+(king?'<strong style="color:'+(king.v<0?'#2f6f8f':'#5f8f4e')+'">★ 最大 |净 '+(a.metric==='vex'?'VEX':'GEX')+'|　'+fmtStrike(king.k)+'</strong><b>'+exactK(king.v)+'</b>　'+esc(king.exp)+' · '+distTxt(b,king.k):'暂无有效 GEX')+'<span>'+esc(b.asOf)+' · '+(b.live?'延迟快照':'日频快照')+'</span></div><div id="readout"></div><canvas id="chart" aria-label="K 线、成交量与最新最大净 GEX 点线"></canvas><div class="axfoot">'+btn('in','＋',false)+btn('out','−',false)+btn('older','←',false)+btn('newer','→',false)+btn('reset','回到最新',false)+'<span>'+n+' 根可用 · '+feed+' <button id="retryY">刷新 Yahoo</button>'+'</span><span class="axtint">● 负 '+(a.metric==='vex'?'VEX':'GEX')+'　<b>● 正 '+(a.metric==='vex'?'VEX':'GEX')+'</b></span></div></div>'
  const limits=scaleRange(list.map(x=>x.v)),near=list.reduce((m,x)=>!m||Math.abs(x.k-b.spot)<Math.abs(m.k-b.spot)?x:m,null)
- const side='<aside class="axright"><div class="axhead"><b>'+esc(b.symbol)+' · GEX 节点</b>　'+esc(a.scope==='grid'?'热图单格':king?.exp||'暂无数据')+'</div><div class="axkey">▶ 现价附近　 ★ 最大　 点击定位</div><div class="axrows">'+list.slice().sort((x,y)=>y.k-x.k).map(x=>'<button class="axnode" data-price="'+x.k+'" aria-pressed="'+(x.k===a.selected)+'"><b class="'+(x===near?'atspot':'')+'">'+(x===near?'▶ ':'')+fmtStrike(x.k)+'</b><strong style="'+spectrum(x.v,...limits)+'">'+(x===king?'★ ':'')+(a.scope==='grid'?esc(x.exp)+'　':'')+exactK(x.v)+'</strong></button>').join('')+'</div></aside>'
+ const side='<aside class="axright"><div class="axhead"><b>'+esc(b.symbol)+' · '+(a.metric==='vex'?'VEX':'GEX')+' 节点</b>　'+esc(a.scope==='grid'?'热图单格':king?.exp||'暂无数据')+'</div><div class="axctl"><div class="seg"><button data-axmetric="gex" aria-pressed="'+(a.metric!=='vex')+'">GEX</button><button data-axmetric="vex" aria-pressed="'+(a.metric==='vex')+'">VEX</button></div><select id="axScopeSide" aria-label="到期范围">'+choice('all','全期限合计')+choice('grid','热图最强单格')+choice('near','最近一期')+b.heat.exps.map((e,i)=>choice(e,b.heat.labels[i]+' 到期')).join('')+'</select></div><div class="axkey">▶ 现价附近　 ★ 最大　 点击定位</div><div class="axrows">'+list.slice().sort((x,y)=>y.k-x.k).map(x=>'<button class="axnode" data-price="'+x.k+'" aria-pressed="'+(x.k===a.selected)+'"><b class="'+(x===near?'atspot':'')+'">'+(x===near?'▶ ':'')+fmtStrike(x.k)+'</b><strong style="'+spectrum(x.v,...limits)+'">'+(x===king?'★ ':'')+(a.scope==='grid'?esc(x.exp)+'　':'')+exactK(x.v)+'</strong></button>').join('')+'</div></aside>'
  return '<div class="ax">'+toolbar+'<div class="axbody">'+box+side+'</div><div class="axnote">点线为当前快照水平投影，不代表历史持仓。默认按全期限同一行权价净额的绝对值取最大，可切换为热图单格。周/月首尾可能为部分周期。'+' Yahoo 常规时段，美东时间。右轴深色标签为最新 K 线收盘价，顶部为期权快照价。日内周期按 09:30 起算，末根可能不完整。BOLL 显示中轨数值，VWAP 仅限日内，指标样本不足时隐藏。'+'</div><details class="axnote"><summary>导入 '+esc(b.symbol)+' 分钟 K 线 · TradingView CSV</summary>选择当前标的的 1 / 5 / 15 / 30 / 60 分钟 CSV，须含 time,open,high,low,close，可含 volume。仅使用美东 09:30–16:00 K 线，按可用粒度向上合并。文件只在此页面使用，GEX 仍使用网站最新快照。<input type="file" id="axFile" accept=".csv"><span id="axErr"></span></details></div>'
 }
 function bindAtlas(b){
@@ -599,6 +602,8 @@ function bindAtlas(b){
  if(focus)rows.scrollTop=focus.offsetTop-rows.clientHeight/2+focus.offsetHeight/2
  const refresh=()=>{state.hover=null;renderMain()}
  $('#axScope').onchange=e=>{a.scope=e.target.value;a.selected=null;refresh()}
+ const axSide=document.querySelector('#axScopeSide');if(axSide)axSide.onchange=e=>{a.scope=e.target.value;a.selected=null;refresh()}
+ document.querySelectorAll('[data-axmetric]').forEach(el=>el.onclick=()=>{a.metric=el.dataset.axmetric;a.selected=null;refresh()})
  $('#axFile').onchange=async e=>{try{let m=axCsv(await e.target.files[0].text(),b.symbol);if(board()!==b)return;a.minute[b.symbol]=m;a.tf=String(m.min);a.shift=0;state.range=64;refresh()}catch(err){if($('#axErr'))$('#axErr').textContent=err.message}}
  document.querySelectorAll('[data-price]').forEach(el=>el.onclick=()=>{a.selected=a.selected===+el.dataset.price?null:+el.dataset.price;refresh()})
  document.querySelectorAll('[data-ax]').forEach(el=>el.onclick=()=>{
@@ -620,7 +625,7 @@ function drawChart(b){
   var dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
   cv.width=W*dpr;cv.height=H*dpr;
   var ctx=cv.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
-  const a=axState,rank=axRank(b,a.scope),winner=rank[0],picked=rank.find(n=>n.k===a.selected)
+  const a=axState,rank=axRank(b,a.scope,a.metric),winner=rank[0],picked=rank.find(n=>n.k===a.selected)
   const all=axSeries(b,a.tf)
   a.shift=Math.max(0,Math.min(a.shift,Math.max(0,all.length-state.range)))
   const full=all.slice(0,all.length-a.shift),bars=full.slice(-state.range)
