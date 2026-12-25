@@ -457,13 +457,14 @@ function renderMain(){
     el.innerHTML=head+'<div class="empty">暂无逐档期权链。'+(m.spot!=null?'标的摘要 · '+fmtPx(m.spot)+' · Net GEX '+fmtK(m.net)+' · '+esc(m.asOf):'')+'。可在下方导入期权链。</div>'+importer();bindImport();
     return}
   if(state.mod==="heat"&&b.heat)b=rankHeat(b); var king=b.king||{};
+  var wallSub=function(nv,fv,fmt){var d=nv!=null?distTxt(b,nv):(fv!=null?distTxt(b,fv):"");return (nv!=null&&fv!=null&&nv!==fv)?d+" · 全期限 "+fmt(fv):d};
   var stats='<div class="stats">'+
     stat("Net GEX（全期限）",fmtK(b.net),b.net==null?"该标的无全期限合计":b.net<0?"负 gamma · 放大波动":"正 gamma · 压制波动",b.net!=null&&b.net<0?"neg-c":"pos-c")+
     stat("Net VEX（全期限）",fmtK(b.vex),b.vex==null?"该标的无 VEX 数据":b.vex<0?"负 vega · IV 上行放大波动":"正 vega · IV 上行压制波动",b.vex!=null&&b.vex<0?"neg-c":"pos-c")+
     stat(b.rankName?b.rankName+" King"+(state.front?"（最近一期）":"（图内）"):"King 节点（近月单格）",king.k!=null?fmtStrike(king.k)+"*":"—",exactK(king.v)+(king.exp?" · 到期 "+String(king.exp).slice(5).replace("-","/"):""))+
-    stat("Call 墙",fmtStrike(b.cw),distTxt(b,b.cw))+
-    stat("Put 墙",fmtStrike(b.pw),distTxt(b,b.pw))+
-    stat("Gamma Flip",b.flip!=null?fmtPx(b.flip):"—",b.flip!=null?distTxt(b,b.flip):"网格内无穿越")+
+    stat("Call 墙（0DTE）",b.near_cw!=null?fmtStrike(b.near_cw):fmtStrike(b.cw),wallSub(b.near_cw,b.cw,fmtStrike))+
+    stat("Put 墙（0DTE）",b.near_pw!=null?fmtStrike(b.near_pw):fmtStrike(b.pw),wallSub(b.near_pw,b.pw,fmtStrike))+
+    stat("Gamma Flip（0DTE）",b.near_flip!=null?fmtPx(b.near_flip):(b.flip!=null?fmtPx(b.flip):"—"),wallSub(b.near_flip,b.flip,fmtPx)||"网格内无穿越")+
     stat("IV30",b.iv30!=null?Number(b.iv30).toFixed(1):"—","30 天隐含波动率")+"</div>";
   var body=state.mod==="atlas"?atlasHtml(b):state.mod==="heat"?heatHtml(b):state.mod==="flow"?flowHtml(b):talonHtml(b);
   el.innerHTML=head+stats+body+importer()+foot();bindImport();
