@@ -132,6 +132,9 @@ table.flow td:first-child{text-align:left;padding-left:0}
 table.levels{width:100%;border-collapse:collapse}
 table.levels td{font-size:13px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--muted)}
 table.levels td:last-child{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.levels th{font-size:12px;text-align:right;color:var(--faint);padding:6px 0;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+table.levels th:first-child{text-align:left}
+table.levels td:nth-child(2){text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .minirow{display:flex;flex-wrap:wrap;gap:8px 22px;margin:6px 0 14px}
 .minirow button{font-size:13px;font-weight:600;min-height:36px;padding:4px 0}
 .minirow button span{font-weight:400;font-variant-numeric:tabular-nums}
@@ -772,6 +775,9 @@ function heatHtml(b){
   var limits=scaleRange(heat.rows.flatMap(r=>r[1].filter(Boolean).map(cellVal)));var maxAbs=1;heat.rows.forEach(function(r){r[1].forEach(function(c){maxAbs=Math.max(maxAbs,Math.abs(cellVal(c)))})});
   var spotIdx=0,best=1e18;heat.rows.forEach(function(r,i){var d=Math.abs(r[0]-b.spot);if(d<best){best=d;spotIdx=i}});
   var kingExp=b.king&&b.king.exp?String(b.king.exp).slice(2).replace(/-/g,""):"";
+  var dteH=b.near_exp?("0DTE · "+String(b.near_exp).slice(5).replace("-","/")):"0DTE";
+  var dteLine=(b.net_near!=null||b.near_flip!=null)?
+    '<p class="unit"><b>'+esc(dteH)+'：</b>Net GEX '+fmtK(b.net_near)+' · Call 墙 '+fmtStrike(b.near_cw)+' · Put 墙 '+fmtStrike(b.near_pw)+' · Flip '+(b.near_flip!=null?fmtPx(b.near_flip):"—")+' · Max pain '+fmtStrike(b.max_pain)+' · King '+fmtStrike(b.near_king&&b.near_king.k)+'</p>':"";
   var detail='<div class="detail" id="cellDetail">'+cellDetail(b)+"</div>";
   var table='<table class="heat" aria-label="GEX 热力图"><colgroup><col class="c-strike">'+heat.labels.map(function(){return"<col>"}).join("")+"</colgroup>"+
     '<thead><tr><th class="strike-h">行权价</th>'+heat.labels.map(function(l){return"<th>"+esc(l)+"</th>"}).join("")+"</tr></thead><tbody>"+
@@ -786,7 +792,7 @@ function heatHtml(b){
     [["net","Net GEX"],["call","Call GEX"],["put","Put GEX"]].map(function(m){
       return '<button type="button" data-metric="'+m[0]+'" aria-pressed="'+(state.metric===m[0])+'">'+m[1]+"</button>"}).join("")+
     '</div><div class="legend"><span>'+exactK(limits[0])+'</span><i class="spectrum"></i><span>'+exactK(limits[1])+'</span><span>★ King</span></div></div>'+
-    '<div class="seg"><button id="frontScope" aria-pressed="'+!!state.front+'">最近一期</button><button id="allScope" aria-pressed="'+!state.front+'">图内全部期限</button></div><p class="unit">'+esc(b.summary||"")+' · 按单格绝对值排名，合计不含平价档</p>'+detail+'<div class="heatwrap" style="--gridmin:'+Math.max(290,84+heat.exps.length*112)+'px">'+table+'</div>'+
+    '<div class="seg"><button id="frontScope" aria-pressed="'+!!state.front+'">最近一期</button><button id="allScope" aria-pressed="'+!state.front+'">图内全部期限</button></div><p class="unit">'+esc(b.summary||"")+' · 按单格绝对值排名，合计不含平价档</p>'+dteLine+detail+'<div class="heatwrap" style="--gridmin:'+Math.max(290,84+heat.exps.length*112)+'px">'+table+'</div>'+
     '<p class="unit">行 = 行权价（上→下递减），列 = 到期日，左侧箭头为现价所在行。每格 = 该行权价 × 到期日的敞口，单位 $K（M = 千 $K，如 1.4M = $1,400K）。GEX = ±γ × 持仓量 × 100 × 现价（Call 正、Put 负）。点任意格看明细。</p></section>';
 }
 function cellDetail(b){
@@ -866,19 +872,25 @@ function talonHtml(b){
   var topGex=withNet.slice().sort(function(a,c){return Math.abs(c.net)-Math.abs(a.net)}).slice(0,5);
   var gainers=live.slice().sort(function(a,c){return (c.chg||-999)-(a.chg||-999)}).slice(0,5);
   var losers=live.slice().sort(function(a,c){return (a.chg||999)-(c.chg||999)}).slice(0,5);
+  var dteH=b.near_exp?("0DTE · "+String(b.near_exp).slice(5).replace("-","/")):"0DTE";
+  var lv=function(v){return v==null?"—":fmtStrike(v)+" · "+distTxt(b,v).replace("距现价 ","")};
+  var lvPx=function(v){return v==null?"—":fmtPx(v)+" · "+distTxt(b,v).replace("距现价 ","")};
+  var lvK=function(v){return v==null?"—":fmtStrike(v)+"* · "+distTxt(b,v).replace("距现价 ","")};
   return '<section aria-label="决断"><div class="verdict"><div class="score '+(score<0?"down":score>0?"up":"")+'">'+(score>0?"+":"")+score+
     '</div><div><h2>'+esc(b.symbol)+" · "+verdict+"</h2><p>决断规则评分（-100 ~ +100），由 gamma 环境、King 位置、期权流、均线与当日涨跌合成；是结构解读，不是价格预测。</p></div></div>"+
     '<div class="cols"><div class="panel"><h2>结构解读</h2><p>'+regime+"</p><p>"+flowTxt+"</p>"+
     "<p>图内敞口：现价上方 "+fmtK(above)+"、下方 "+fmtK(below)+"。King 节点（近月单格）在 "+fmtStrike(b.king&&b.king.k)+"（到期 "+esc((b.king&&b.king.exp)||"")+"，"+fmtK(b.king&&b.king.v)+"），是近月敞口最集中的一格；IV30 为 "+(b.iv30!=null?Number(b.iv30).toFixed(1):"—")+"。</p>"+
     "<p><b>情景：</b>站上 Call 墙 "+fmtStrike(b.cw)+"（"+distTxt(b,b.cw).replace("距现价 ","")+"）则上方对冲盘结构改变；跌破 Put 墙 "+fmtStrike(b.pw)+"（"+distTxt(b,b.pw).replace("距现价 ","")+"）则下方参考位失效、波动可能进一步放大。两种情况都可能跳空发生，不预设回踩。墙位只是参考位，不是支撑/阻力预测。</p></div>"+
-    '<div class="panel"><h2>关键参考位</h2><table class="levels"><tbody>'+
-    [["Call 墙",fmtStrike(b.cw)+" · "+distTxt(b,b.cw).replace("距现价 ","")],
-     ["King 节点",fmtStrike(b.king&&b.king.k)+"* · "+distTxt(b,b.king&&b.king.k).replace("距现价 ","")],
-     ["Gamma Flip",b.flip!=null?fmtPx(b.flip)+" · "+distTxt(b,b.flip).replace("距现价 ",""):"网格内无穿越"],
-     ["现价",fmtPx(b.spot)+" · "+chgTxt(b.chg)],
-     ["Put 墙",fmtStrike(b.pw)+" · "+distTxt(b,b.pw).replace("距现价 ","")],
-     ["MA20 / MA50",(ma20v?fmtPx(ma20v):"—")+" / "+(ma50v?fmtPx(ma50v):"—")]]
-     .map(function(r){return"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("")+
+    '<div class="panel"><h2>关键参考位</h2><table class="levels"><thead><tr><th></th><th>全期限</th><th>'+esc(dteH)+'</th></tr></thead><tbody>'+
+    [["Call 墙",lv(b.cw),lv(b.near_cw)],
+     ["King 节点",lvK(b.king&&b.king.k),lvK(b.near_king&&b.near_king.k)],
+     ["Gamma Flip",b.flip!=null?lvPx(b.flip):"网格内无穿越",lvPx(b.near_flip)],
+     ["Net GEX",fmtK(b.net),fmtK(b.net_near)],
+     ["现价",fmtPx(b.spot)+" · "+chgTxt(b.chg),"—"],
+     ["Put 墙",lv(b.pw),lv(b.near_pw)],
+     ["Max pain","—",fmtStrike(b.max_pain)],
+     ["MA20 / MA50",(ma20v?fmtPx(ma20v):"—")+" / "+(ma50v?fmtPx(ma50v):"—"),"—"]]
+     .map(function(r){return"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"}).join("")+
     '</tbody></table><h2 style="margin-top:18px">评分构成</h2><table class="levels"><tbody>'+
     parts.map(function(p){return"<tr><td>"+p[0]+'<br><span style="font-size:11px;color:var(--faint)">'+esc(p[2])+'</span></td><td class="'+(p[1]<0?"down":p[1]>0?"up":"")+'">'+(p[1]>0?"+":"")+p[1]+"</td></tr>"}).join("")+
     "</tbody></table></div></div>"+
