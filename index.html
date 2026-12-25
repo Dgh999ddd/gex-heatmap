@@ -546,16 +546,37 @@ function axSeries(b,tf){
  return axGroup(m.data,x=>x.d.slice(0,10)+'/'+Math.floor((x.minutes-570)/Number(tf))).map(x=>({...x,d:x.start,start:undefined}))
 }
 function axRank(b,scope,metric){
- let list=[]
  const vex=metric==='vex'
- if(scope==='all'&&!vex&&b.nodes?.length)list=b.nodes.map(n=>({k:n.k,v:n.gex,exp:'全期限'}))
- else if(scope==='all'&&vex&&b.vex_nodes?.length)list=b.vex_nodes.map(n=>({k:n.k,v:n.vex,exp:'全期限'}))
- else if(b.heat){
-  const rows=vex&&b.heat.vex_rows?b.heat.vex_rows:b.heat.rows
+ const rows=vex&&b.heat.vex_rows?b.heat.vex_rows:b.heat.rows
+ if(!b.heat||!rows)return []
+ let list=[]
+ if(scope==='all'){
+  // 全期限合计：网格内 8 个到期按行权价加总，显示全部 80 档
+  rows.forEach(([k,cs])=>{
+   let v=0,exp=null,mx=0
+   cs.forEach((c,i)=>{
+    if(!c)return
+    const cv=c[0]+c[1]
+    v+=cv
+    if(Math.abs(cv)>mx){mx=Math.abs(cv);exp=b.heat.labels[i]}
+   })
+   if(v!==0)list.push({k,v,exp:exp||'全期限'})
+  })
+ } else if(scope==='grid'){
+  // 热图最强单格：每档取绝对值最大的单个到期格
   rows.forEach(([k,cs])=>cs.forEach((c,i)=>{
-   if(!c||scope!=='grid'&&scope!=='all'&&i!==(scope==='near'?0:b.heat.exps.indexOf(scope)))return
+   if(!c)return
    list.push({k,v:c[0]+c[1],exp:b.heat.labels[i],i})
   }))
+ } else {
+  // 最近一期或指定到期：只取该到期的一列
+  const idx=scope==='near'?0:b.heat.exps.indexOf(scope)
+  if(idx<0)return []
+  rows.forEach(([k,cs])=>{
+   const c=cs[idx]
+   if(!c)return
+   list.push({k,v:c[0]+c[1],exp:b.heat.labels[idx],i:idx})
+  })
  }
  list=list.filter(x=>Number.isFinite(x.k)&&Number.isFinite(x.v)&&x.v!==0).sort((a,c)=>Math.abs(c.v)-Math.abs(a.v)||(a.i||0)-(c.i||0)||Math.abs(a.k-b.spot)-Math.abs(c.k-b.spot)||a.k-c.k)
  return [...new Map(list.filter((x,i)=>list.findIndex(n=>n.k===x.k)===i).map(x=>[x.k,x])).values()]
