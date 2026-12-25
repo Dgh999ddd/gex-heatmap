@@ -425,7 +425,7 @@ function renderSide(){
 }
 function selectSym(s){if(state.mod==="tri"){state.mod="heat";document.querySelectorAll("[data-mod]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.mod==="heat"))}state.sym=s;state.nodeSel=null;state.cellSel=null;state.hover=null;
   $("#side").classList.remove("open");$("#symBtn").setAttribute("aria-expanded","false");
-  renderAll();window.scrollTo(0,0)}
+  renderAll();window.scrollTo(0,0);if(state.mod==="heat")centerHeatSpot()}
 function stat(lab,val,sub,cls){return '<div class="stat"><div class="lab">'+lab+'</div><div class="val '+(cls||"")+'">'+val+'</div><div class="sub">'+sub+"</div></div>"}
 function renderMain(){
   document.body.classList.toggle('atlasOn',state.mod==='atlas')
@@ -887,10 +887,10 @@ function talonHtml(b){
      ["King 节点",lvK(b.king&&b.king.k),lvK(b.near_king&&b.near_king.k)],
      ["Gamma Flip",b.flip!=null?lvPx(b.flip):"网格内无穿越",lvPx(b.near_flip)],
      ["Net GEX",fmtK(b.net),fmtK(b.net_near)],
-     ["现价",fmtPx(b.spot)+" · "+chgTxt(b.chg),"—"],
+     ["现价",fmtPx(b.spot)+" · "+chgTxt(b.chg),fmtPx(b.spot)+" · "+chgTxt(b.chg)],
      ["Put 墙",lv(b.pw),lv(b.near_pw)],
      ["Max pain","—",fmtStrike(b.max_pain)],
-     ["MA20 / MA50",(ma20v?fmtPx(ma20v):"—")+" / "+(ma50v?fmtPx(ma50v):"—"),"—"]]
+     ["MA20 / MA50",(ma20v?fmtPx(ma20v):"—")+" / "+(ma50v?fmtPx(ma50v):"—"),(ma20v?fmtPx(ma20v):"—")+" / "+(ma50v?fmtPx(ma50v):"—")]]
      .map(function(r){return"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"}).join("")+
     '</tbody></table><h2 style="margin-top:18px">评分构成</h2><table class="levels"><tbody>'+
     parts.map(function(p){return"<tr><td>"+p[0]+'<br><span style="font-size:11px;color:var(--faint)">'+esc(p[2])+'</span></td><td class="'+(p[1]<0?"down":p[1]>0?"up":"")+'">'+(p[1]>0?"+":"")+p[1]+"</td></tr>"}).join("")+
@@ -918,12 +918,13 @@ function bindMain(b){if($("#frontScope"))["frontScope","allScope"].forEach(funct
   Array.prototype.forEach.call(document.querySelectorAll("[data-mini]"),function(el){
     el.onclick=function(){selectSym(el.dataset.mini)}});
 }
+function centerHeatSpot(){var hw=document.querySelector('.heatwrap'),sr=hw&&hw.querySelector('tr.spotrow');if(hw&&sr)hw.scrollTop=sr.getBoundingClientRect().top-hw.getBoundingClientRect().top+hw.scrollTop-hw.clientHeight/2+sr.offsetHeight/2}
 function renderAll(){renderSnap();renderSide();renderMain()}
 Array.prototype.forEach.call(document.querySelectorAll("[data-mod]"),function(el){
   el.onclick=function(){state.mod=el.dataset.mod;state.hover=null;$("#side").classList.remove("open");$("#symBtn").setAttribute("aria-expanded","false");
     Array.prototype.forEach.call(document.querySelectorAll("[data-mod]"),function(x){
       x.setAttribute("aria-pressed",x===el?"true":"false")});
-    renderMain()}});
+    renderMain();if(state.mod==="heat")centerHeatSpot()}});
 $("#search").addEventListener("input",function(e){state.q=e.target.value.trim();renderSide()});
 $("#symBtn").onclick=function(){
   var open=$("#side").classList.toggle("open");
