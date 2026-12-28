@@ -542,13 +542,13 @@ async function fetchY(s,force=false){
  let y=yc[s]??={};if(y.busy||!force&&Date.now()-y.time<600000)return
  y.busy=true
  try{
- const res=await fetch('https://raw.githubusercontent.com/Dgh999ddd/gex-heatmap/main/atlas-bars/'+encodeURIComponent(s)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(13000)})
+ const res=await fetch('https://dgh999ddd.github.io/gex-heatmap/atlas-bars/'+encodeURIComponent(s)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(13000)})
  if(!res.ok)throw Error()
  const j=await res.json();if(j.symbol!==s||!Object.keys(j.m).length)throw Error()
- const fresh=parseY(j.m);if(y.m&&fresh.at(-1).d<y.m.data.at(-1).d)throw Error();y.packed=false;y.m={data:fresh,min:1};y.h=j.h&&Object.keys(j.h).length?{data:parseY(j.h),min:60}:null;y.daily=parseY(j.d);y.err=false
- }catch{y.err=true}
- y.time=Date.now();y.busy=false
- if(state.mod==='atlas'&&state.sym===s){state.hover=null;renderMain()}
+ const fresh=parseY(j.m);if(y.m&&fresh.at(-1).d<y.m.data.at(-1).d)throw Error();y.packed=false;y.m={data:fresh,min:1};y.h=j.h&&Object.keys(j.h).length?{data:parseY(j.h),min:60}:null;y.daily=parseY(j.d);y.err=false;y.time=Date.now()
+ }catch{y.err=true;y.time=Date.now()-570000}
+ y.busy=false
+ if(state.mod==='atlas'&&state.sym===s){if(!y.m&&!axState.minute[s]&&+axState.tf)axState.tf='D';state.hover=null;renderMain()}
 }
 setInterval(()=>{if(state.mod==='atlas'&&!document.hidden)fetchY(state.sym,true)},900000)
 const periods={'1':'1m','3':'3m','5':'5m','10':'10m','15':'15m','30':'30m','60':'1h','120':'2h','240':'4h',D:'1D',W:'1W',M:'1M'}
