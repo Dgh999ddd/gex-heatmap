@@ -251,7 +251,22 @@ html.night{--night0:#2f6f8f;--night1:#302b26;--night2:#1a1f26;--night3:#232c37;-
 .night .modules button[aria-pressed=true],.night #symBtn,.night button:hover{color:#ffa45d!important;border-color:#ff923c!important}
 .night .modules button[aria-pressed=true]{box-shadow:inset 0 -2px #fc933f;background:#2a211b}
 .night :is(select,input,option){background:#191e25;color:#ecf1f7;border-color:#37414d}
-.night :is(.panel,.stat,.pane,.heatwrap,.importer){border:1px solid #282f39;box-shadow:0 3px 12px #0002}
+.night .main :is(.panel,.stat,.stats,.pane,.heatwrap,.importer,.verdict,.node-detail,section,.axleft,.axright,.axbar,.axhero,.axfoot){border:0!important;box-shadow:none!important}
+.night .main .stats{background:#171b21;padding:16px;gap:16px 12px}
+.night .main .stat{background:transparent;padding:0}
+.night .main section[aria-label="决断"]{padding:clamp(14px,1.6vw,28px)}
+.night .verdict{padding:0 0 10px;align-items:center}
+.night .main .panel{padding:8px 0 0}
+.night .main .panel h2{font:600 15px/1.5 var(--sans);color:#dbe5ef;margin-bottom:10px}
+.night .main table:not(.heat) :is(td,th){border:0!important}
+.night .main table:not(.heat) tbody tr:hover{background:#ffffff08}
+.night .main table.levels tbody tr:nth-child(odd){background:#ffffff04}
+.night table.levels td{padding:9px 7px}
+.night table.levels th{padding-inline:7px}
+.night .main .cols{gap:clamp(20px,3vw,56px)}
+.night .main .panel p{color:#b7c2cf;line-height:1.95}
+.night .main .stat .lab{color:#acb7c6}
+.night .main .stat .sub{color:#94a2b4}
 .night .heat td.cell:not(.miss){color:#f1f6fc!important;border-color:#12171c}
 .night .heat td.king,.night .stripe[data-king] span,.night .heat td.sel{box-shadow:inset 0 0 0 2px #ffa354!important;color:#fff!important}
 .night .stripe[data-king] span{background:#46301f!important}
