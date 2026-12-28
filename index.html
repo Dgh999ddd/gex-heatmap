@@ -867,6 +867,15 @@ function drawChart(b){
       ctx.closePath();ctx.fill();
       ctx.font="10px sans-serif";ctx.textAlign="center";ctx.fillText("BOS",x,e[1]>0?y-14:y+20)});
   })();
+  /* overnight shading: non-regular-session bars get a faint band so
+     盘前/盘后/夜盘 are distinguishable from 常规 at a glance */
+  if(+a.tf){
+    bars.forEach(function(x,i){
+      if(session(x)==='常规')return
+      ctx.fillStyle=carbon?"rgba(255,255,255,0.04)":"rgba(0,0,0,0.035)"
+      ctx.fillRect(padL+step*i,padT,step,ph)
+    })
+  }
   /* candles */
   bars.forEach(function(x,i){
     var cx=padL+step*(i+0.5),up=x.c>=x.o,col=up?(carbon?"#4ed6af":"#069878"):(carbon?"#f47775":"#dd5156");
