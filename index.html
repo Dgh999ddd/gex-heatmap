@@ -524,7 +524,7 @@ function foot(){
   return '<p class="foot">数据：CBOE 延迟报价（约 15 分钟延迟，持仓量 OI 为日终更新）+ 日K。日常 8 只（SPX / MU / QQQ / SPY / SOXX / NVDA / ANT / SPCX，列表里带绿点）每 15 分钟自动拉取一次，页面打开时拉取、之后每 15 分钟再拉；其余标的等日频快照推上来。标的池共 '+u.length+" 只。GEX = ±γ × 持仓量 × 100 × 现价（Call 正、Put 负，每 $1 口径；× 现价 × 0.01 即每 1% 口径；正负号是做市商持仓方向假设，OI 本身无法还原真实净头寸）；权利金为合约级估算（成交量 × 最新价 × 100）。墙位、King、翻转位都只是参考位，不是价格会停下的预测，跳空穿墙、突破不回踩是常态，关键位下方是陷阱不是支撑。估算值仅供参考，不构成投资建议。</p>"}
 /* ---------- ATLAS ---------- */
 const axState={tf:'15',scope:'all',metric:'gex',depth:5,wide:false,ma:true,levels:false,structure:false,selected:null,minute:{},shift:0};
-const yc={},studies={'MA 20':'#b27a0e','MA 50':'#337aac','EMA 9':'#cc5775','EMA 21':'#7853be','EMA 200':'#667080','BOLL 20':'#5479bf','VWAP':'#11948b','成交量':'#6f8291'}
+const yc={},studies={'成交量':'#6f8291'}
 let activeStudies=new Set(['MA 20','成交量']),favTF=new Set(['1','5','15','60','D'])
 try{const x=JSON.parse(localStorage.atlasPrefs);activeStudies=new Set(x.st);favTF=new Set(x.fav);axState.tf=x.tf}catch{}
 function saveChart(){try{localStorage.atlasPrefs=JSON.stringify({tf:axState.tf,st:[...activeStudies],fav:[...favTF]})}catch{}}
@@ -702,7 +702,16 @@ function axCsv(text,symbol){
 }
 let carbon=true
 try{carbon=localStorage.gexTheme!=='light'}catch{}
+/* mplfinance styles (literal colors): light = yahoo, dark = nightclouds */
+const MPF={
+ light:{bg:'#fafafa',grid:'#d0d0d0',gridDash:[],up:'#00b060',down:'#fe3032',wick:'#606060',volUp:'#4dc790',volDown:'#fd6b6c',tick:'#101010',lw:2,mav:['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#7f7f7f','#bcbd22','#17becf']},
+ dark:{bg:'#0b0b0b',grid:'#999999',gridDash:[4,4],up:'#ffffff',down:'#0095ff',wick:'#ffffff',volUp:'#ffffff',volDown:'#0095ff',tick:'#b0b4bd',lw:1,mav:['#40e0d0','#ff00ff','#ffd700','#1f77b4','#ff7f0e','#2ca02c','#e377c2']}
+};
+const STUDY_ORDER=['MA 20','MA 50','EMA 9','EMA 21','EMA 200','BOLL 20','VWAP'];
+function mpf(){return carbon?MPF.dark:MPF.light}
+function applyStudyColors(){const m=mpf().mav;STUDY_ORDER.forEach((k,i)=>{studies[k]=m[i%m.length]})}
 function themeApply(){
+ applyStudyColors();
  document.documentElement.classList.toggle('night',carbon)
  const el=document.getElementById('themeAll')
  el.textContent=carbon?'☀  浅色':'☾  深色'
@@ -766,6 +775,7 @@ function drawChart(b){
   var dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
   cv.width=W*dpr;cv.height=H*dpr;
   var ctx=cv.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  const mpfS=mpf();ctx.fillStyle=mpfS.bg;ctx.fillRect(0,0,W,H);
   const a=axState,rank=axRank(b,a.scope,a.metric),winner=rank[0],picked=rank.find(n=>n.k===a.selected)
   const all=cv._pan?.series||(cv._series??=axSeries(b,a.tf))
   if(all.length>1 && +a.tf && state.range>=all.length && !cv._zoomed)state.range=Math.max(1,Math.floor(all.length*.75))
@@ -774,8 +784,8 @@ function drawChart(b){
   const pi=document.getElementById('panInfo')
   if(pi)pi.textContent=a.shift?'距最新 '+a.shift+' 根':'拖动平移 · 滚轮缩放'
   const full=all.slice(0,all.length-a.shift),bars=full.slice(-state.range)
-  if(!bars.length){ctx.fillStyle=carbon?"#e1e4eb":"#25334b";ctx.font="13px sans-serif";ctx.fillText(yc[b.symbol]?.busy?'正在加载 Yahoo Finance K 线…':'暂无此周期数据，请联网刷新或导入分钟 CSV',15,30);return}
-  const padR=W<500?58:78,padL=10,padT=24,padB=25,pw=W-padR-padL,vh=activeStudies.has('成交量')?H*.135:0,ph=H-padT-padB-vh-12
+  if(!bars.length){ctx.fillStyle=mpfS.tick;ctx.font="13px sans-serif";ctx.fillText(yc[b.symbol]?.busy?'正在加载 Yahoo Finance K 线…':'暂无此周期数据，请联网刷新或导入分钟 CSV',15,30);return}
+  const padR=W<500?58:78,padL=10,padT=24,padB=25,pw=W-padR-padL,vh=activeStudies.has('成交量')?H*.26:0,ph=H-padT-padB-vh-12
   const bound=[all.at(-1).c,winner?.k,picked?.k].filter(Number.isFinite)
   /* indicator lines first: include their visible values in the y range,
      so MA/BOLL/EMA lines never break just for leaving the candle range */
@@ -799,11 +809,8 @@ function drawChart(b){
   const Y=p=>padT+(hi-p)*ph/(hi-lo),step=pw/(bars.length+1.6),bw=Math.max(1,Math.min(17,step*.64))
   const current=bars[state.hover]||bars.at(-1)
   $('#readout').textContent=(current.start&&current.start!==current.d?current.start+' – ':'')+current.d+'   开 '+current.o.toFixed(2)+'   高 '+current.h.toFixed(2)+'   低 '+current.l.toFixed(2)+'   收 '+current.c.toFixed(2)+(current.orig?'  ◆ 原开/低/收 '+[current.orig.o,current.orig.l,current.orig.c].map(n=>n.toFixed(4)).join('/'):'')+(+a.tf?'  '+session(current):'')+'   量 '+(current.v==null?'—':commas(current.v))
-  for(let j=0;j<=6;j++){
-    const x=padL+pw*j/6;ctx.strokeStyle=(carbon?"#202125":"#f0f2f6");ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke()
-  }
   if(vh){const peak=Math.max(1,...bars.map(x=>x.v||0))
-  bars.forEach((x,i)=>{let ht=vh*(x.v||0)/peak;ctx.fillStyle=x.c>=x.o?(carbon?"#266052":"#87cbbd"):(carbon?"#713b42":"#f49d9d");ctx.fillRect(padL+step*(i+.5)-bw/2,H-padB-ht,bw,ht)})
+  bars.forEach((x,i)=>{let ht=vh*(x.v||0)/peak;const pc=(off+i)>0?full[off+i-1].c:x.o;ctx.fillStyle=x.c>pc?mpfS.volUp:mpfS.volDown;ctx.fillRect(padL+step*(i+.5)-bw/2,H-padB-ht,bw,ht)})
   ctx.fillStyle='#798398';ctx.font='10px system-ui';ctx.fillText('VOL',padL,padT+ph+13)}
   ctx.save();ctx.beginPath();ctx.rect(0,padT-10,W,ph+20);ctx.clip()
   const visible=rank.slice(0,a.depth)
@@ -820,16 +827,28 @@ function drawChart(b){
   /* grid + price axis */
   ctx.font="11px sans-serif";
   for(var g=0;g<=4;g++){var p=lo+(hi-lo)*g/4,y=Y(p);
-    ctx.strokeStyle=(carbon?"#25262b":"#eee");ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();
-    ctx.fillStyle=(carbon?"#b0b4bd":"#657182");ctx.textAlign="left";ctx.fillText(p.toFixed(Math.max(0,Math.min(5,Math.ceil(Math.log10(40/(hi-lo)))))),padL+pw+8,y+4)}
+    ctx.strokeStyle=mpfS.grid;ctx.setLineDash(mpfS.gridDash);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=mpfS.tick;ctx.textAlign="left";ctx.fillText(p.toFixed(Math.max(0,Math.min(5,Math.ceil(Math.log10(40/(hi-lo)))))),padL+pw+8,y+4)}
   /* levels */
   if(a.levels)[[b.cw,"#4c7a3f","Call墙"],[b.pw,(carbon?"#a44c61":"#a44c61"),"Put墙"],[b.flip,"#a8740a","Flip"],[b.spot,(carbon?"#fff":"#111"),"现价"]].forEach(function(L){
     if(L[0]==null||L[0]<lo||L[0]>hi)return;var y=Y(L[0]);
     ctx.strokeStyle=L[1];ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle=L[1];ctx.textAlign="right";ctx.fillText(L[2]+" "+fmtStrike(L[0]),padL+pw-4,y-5)});
+  /* Bollinger fill (mplfinance fill_between, alpha ~0.08) */
+  (function(){
+    var bi=-1;for(var k=0;k<lines.length;k++){if(lines[k][2]==='BOLL 20'){bi=k;break}}
+    if(bi<2)return;
+    var dn=lines[bi-2][0],up=lines[bi-1][0],col=lines[bi][1],run=null;
+    ctx.fillStyle=col;ctx.globalAlpha=0.08;
+    function flush(){if(!run||run.length<2)return;ctx.beginPath();run.forEach(function(idx,j){var x=padL+step*(idx+0.5);if(j===0)ctx.moveTo(x,Y(up[off+idx]));else ctx.lineTo(x,Y(up[off+idx]))});for(var j=run.length-1;j>=0;j--){var idx=run[j];ctx.lineTo(padL+step*(idx+0.5),Y(dn[off+idx]))}ctx.closePath();ctx.fill()}
+    bars.forEach(function(bar,i){var u=up[off+i],d=dn[off+i];
+      if(u!=null&&d!=null&&Number.isFinite(u)&&Number.isFinite(d)&&u>=lo&&u<=hi&&d>=lo&&d<=hi){if(!run)run=[];run.push(i)}
+      else{flush();run=null}});
+    flush();ctx.globalAlpha=1;
+  })();
   /* MA lines (computed on full series, aligned to shown slice) */
   for(const [arr,col] of lines){
-    ctx.strokeStyle=col;ctx.lineWidth=1.35;ctx.beginPath();let start=false
+    ctx.strokeStyle=col;ctx.lineWidth=mpfS.lw;ctx.beginPath();let start=false
     bars.forEach((bar,i)=>{let v=arr[off+i];if(v==null||v<lo||v>hi){start=false;return}
       const x=padL+step*(i+.5);if(start)ctx.lineTo(x,Y(v));else ctx.moveTo(x,Y(v));start=true})
     ctx.stroke();ctx.lineWidth=1
@@ -877,12 +896,17 @@ function drawChart(b){
       ctx.fillRect(padL+step*i,padT,step,ph)
     })
   }
-  /* candles */
+  /* candles (mplfinance: two-segment wicks, 1px edge = body color, strict up iff o<c) */
   bars.forEach(function(x,i){
-    var cx=padL+step*(i+0.5),up=x.c>=x.o,col=up?(carbon?"#4ed6af":"#069878"):(carbon?"#f47775":"#dd5156");
-    ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(cx,Y(x.h));ctx.lineTo(cx,Y(x.l));ctx.stroke();
-    ctx.fillStyle=col;var y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));
-    ctx.fillRect(cx-bw/2,y1,bw,Math.max(1,y2-y1));if(x.rawL!=null){ctx.fillStyle="#f2a43f";ctx.beginPath();ctx.arc(cx,Y(x.l)+5,2,0,7);ctx.fill()}});
+    var cx=padL+step*(i+0.5),up=x.o<x.c,col=up?mpfS.up:mpfS.down;
+    var y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));
+    ctx.strokeStyle=mpfS.wick;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(cx,Y(x.l));ctx.lineTo(cx,y2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx,y1);ctx.lineTo(cx,Y(x.h));ctx.stroke();
+    ctx.fillStyle=col;ctx.strokeStyle=col;
+    var bh=Math.max(1,y2-y1);
+    ctx.fillRect(cx-bw/2,y1,bw,bh);ctx.strokeRect(cx-bw/2,y1,bw,bh);
+    if(x.rawL!=null){ctx.fillStyle="#f2a43f";ctx.beginPath();ctx.arc(cx,Y(x.l)+5,2,0,7);ctx.fill()}});
 
   function badge(x,y,label,color){
     ctx.font="bold 11px Segoe UI";ctx.textAlign="left";ctx.fillStyle=color
@@ -900,11 +924,14 @@ function drawChart(b){
   if(picked&&picked!==winner)badge(Math.max(padL,W-padR-70),Y(picked.k),fmtStrike(picked.k),picked.v<0?(carbon?"#a44c61":"#a44c61"):(carbon?"#227b66":"#227b66"))
   ctx.font='10px Consolas, monospace'
   ctx.restore()
-  /* date axis */
-  ctx.fillStyle=(carbon?"#b0b4bd":"#657182");ctx.textAlign="center";
+  /* date axis (mplfinance: minute HH:MM, daily+ MM/DD, year when range crosses a year boundary) */
+  ctx.fillStyle=mpfS.tick;ctx.textAlign="center";
   var ticks=Math.min(Math.max(2,Math.floor(pw/(isNaN(+a.tf)?78:108))),bars.length);
-  for(var t=0;t<ticks;t++){var i=Math.round(t*(bars.length-1)/Math.max(1,ticks-1));
-    ctx.fillText(String(bars[i].d).slice(5).replace("-","/"),Math.max(36,padL+step*(i+0.5)),H-8)}
+  var crossYear=bars.length>1&&bars[0].d.slice(0,4)!==bars.at(-1).d.slice(0,4);
+  for(var t=0;t<ticks;t++){var i=Math.round(t*(bars.length-1)/Math.max(1,ticks-1));var dd=bars[i].d,lab;
+    if(+a.tf){lab=crossYear?dd.slice(2,10).replace(/-/g,"/")+" "+dd.slice(11,16):dd.slice(11,16)}
+    else{lab=crossYear?dd.slice(0,4)+"/"+dd.slice(5).replace("-","/"):dd.slice(5).replace("-","/")}
+    ctx.fillText(lab,Math.max(36,padL+step*(i+0.5)),H-8)}
   /* hover */
   if(state.hover!=null&&bars[state.hover]){
     var hx=padL+step*(state.hover+0.5);
