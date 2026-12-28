@@ -493,7 +493,7 @@ function renderMain(){
   if(b&&b.source){
     let q=rankHeat(b);
     el.innerHTML=head+'<b>'+fmtPx(b.spot)+'</b><span class="datatag">'+esc(b.source)+' · '+esc(b.asOf)+' · 仅有期权链，当前显示 热力 · 未提供的一侧按 0 计</span></div>'+heatHtml(q)+importer();
-    bindMain(q);bindImport();return
+    bindMain(q);bindImport();centerHeatSpot();return
   }
   if(b){head+='<span class="px num">'+fmtPx(b.spot)+'</span><span class="chg num '+chgCls(b.chg)+'">'+chgTxt(b.chg)+" 当日</span>"+
     '<span class="datatag"><b>15 分钟更新</b> · 数据时间 '+esc(b.asOf||"—")+"（美东/数据源时间）· CBOE 延迟约 15 分钟 · 持仓量 OI 为日终更新"+
@@ -517,6 +517,7 @@ function renderMain(){
   el.innerHTML=head+stats+body+importer()+foot();bindImport();
   bindMain(b);
   if(state.mod==="atlas")drawChart(b);
+  centerHeatSpot();
 }
 function foot(){
   var u=(state.data&&state.data.universe)||[];
@@ -1127,7 +1128,7 @@ function bindMain(b){if($("#frontScope"))["frontScope","allScope"].forEach(funct
   Array.prototype.forEach.call(document.querySelectorAll("[data-mini]"),function(el){
     el.onclick=function(){selectSym(el.dataset.mini)}});
 }
-function centerHeatSpot(){requestAnimationFrame(function(){requestAnimationFrame(function(){var hw=document.querySelector('.heatwrap'),sr=hw&&hw.querySelector('tr.spotrow');if(hw&&sr)hw.scrollTop=sr.getBoundingClientRect().top-hw.getBoundingClientRect().top+hw.scrollTop-hw.clientHeight/2+sr.offsetHeight/2})})}
+function centerHeatSpot(){requestAnimationFrame(function(){requestAnimationFrame(function(){var hw=document.querySelector('.heatwrap');if(!hw)return;var cell=hw.querySelector('.cell.sel'),sr=(cell&&cell.closest('tr'))||hw.querySelector('tr.spotrow');if(sr)hw.scrollTop=sr.getBoundingClientRect().top-hw.getBoundingClientRect().top+hw.scrollTop-hw.clientHeight/2+sr.offsetHeight/2})})}
 function renderAll(){renderSnap();renderSide();renderMain()}
 Array.prototype.forEach.call(document.querySelectorAll("[data-mod]"),function(el){
   el.onclick=function(){state.mod=el.dataset.mod;state.hover=null;$("#side").classList.remove("open");$("#symBtn").setAttribute("aria-expanded","false");
