@@ -903,7 +903,7 @@ function drawChart(b){
     return {width:hi-lo,auto:span,offset:lo-mid,ratio:Math.max(0,Math.min(1,1-(e.clientY-cv.getBoundingClientRect().top-padT)/ph))}
   }
   if(pi)pi.textContent+=' · 右轴拖动缩放 / 双击还原'
-  const Y=p=>padT+(hi-p)*ph/(hi-lo),step=pw/(bars.length+1.6),bw=Math.max(1,Math.min(17,step*.64))
+  const Y=p=>padT+(hi-p)*ph/(hi-lo),step=pw/(bars.length+5),bw=Math.max(1,Math.min(17,step*.64)) /* +5 bars right offset so last-bar BOS/CHoCH labels are not clipped at the edge */
   const current=bars[state.hover]||bars.at(-1)
   $('#readout').textContent=(current.start&&current.start!==current.d?current.start+' – ':'')+current.d+'   开 '+current.o.toFixed(2)+'   高 '+current.h.toFixed(2)+'   低 '+current.l.toFixed(2)+'   收 '+current.c.toFixed(2)+(current.orig?'  ◆ 原开/低/收 '+[current.orig.o,current.orig.l,current.orig.c].map(n=>n.toFixed(4)).join('/'):'')+(+a.tf?'  '+session(current):'')+'   量 '+(current.v==null?'—':commas(current.v))
   if(vh){const peak=Math.max(1,...bars.map(x=>x.v||0))
