@@ -598,7 +598,9 @@ function studyLines(full,tf){
 }
 /* SMC: swing pivots (±5, same rule as the BOS block), BOS/CHoCH structure,
    order blocks, FVG, EQH/EQL. Pure function of the bar array; a zone dies
-   when a later close trades through it. */
+   when a later close trades through it. An FVG is a 3-bar intraday
+   imbalance: triplets straddling a session break (overnight / weekend /
+   holiday gap) are skipped, they are price gaps, not unfilled imbalances. */
 function smcOb(full,k,dir,list){
  var j=k-1,found=-1;
  for(;j>=Math.max(0,k-10);j--){
@@ -611,7 +613,7 @@ function smcOb(full,k,dir,list){
   lo=Math.min(lo,full[m].l);hi=Math.max(hi,full[m].h);m--}
  list.push({i:k,j:found,dir:dir,lo:lo,hi:hi});
 }
-function smcZones(full){
+function smcZones(full,tfMin){
  var n=full.length,out={obs:[],fvgs:[],events:[],eqh:[],eql:[]};
  if(n<12)return out;
  var i,j,k;
@@ -635,6 +637,8 @@ function smcZones(full){
    trend=-1;lastL=null;smcOb(full,k,-1,out.obs)}
  }
  for(i=1;i<n-1;i++){
+  if(tfMin){var t0=Date.parse(full[i-1].d.replace(' ','T')),t2=Date.parse(full[i+1].d.replace(' ','T'));
+   if(isFinite(t0)&&isFinite(t2)&&t2-t0>8*tfMin*60000)continue;}
   if(full[i-1].h<full[i+1].l&&full[i+1].l-full[i-1].h>=0.5*atr)
    out.fvgs.push({i:i+1,dir:1,top:full[i+1].l,bot:full[i-1].h});
   else if(full[i-1].l>full[i+1].h&&full[i-1].l-full[i+1].h>=0.5*atr)
@@ -994,11 +998,16 @@ function drawChart(b){
      pan/zoom; the result is cached per data snapshot. */
   if(activeStudies.has('SMC')){
    var smcKey=b.symbol+'|'+a.tf+'|'+full.length+'|'+(full.length?full[full.length-1].d:'')+'|'+(cleanWicks?1:0)+(rthOnly?1:0);
-   var smc=smcCache.key===smcKey?smcCache.data:(smcCache={key:smcKey,data:smcZones(full)}).data;
+   var tfMin=+a.tf||(a.tf==='D'?1440:a.tf==='W'?10080:43200);
+   var smc=smcCache.key===smcKey?smcCache.data:(smcCache={key:smcKey,data:smcZones(full,tfMin)}).data;
    ctx.save();
    var smcX=function(idx){return Math.max(padL,padL+step*(idx-off))};
    var smcBox=function(i0,lo,hi,fill,stroke,label){
-    if(i0>=off+bars.length)return;
+    /* a zone whose formation bar is off-screen left has no true left edge
+       on screen: without this it clamps to the chart border and paints a
+       full-width band. It reappears when panned into view; detection is
+       untouched, same rule as the BOS/CHoCH labels below. */
+    if(i0<off||i0>=off+bars.length)return;
     var y0=Math.max(padT,Y(hi)),y1=Math.min(padT+ph,Y(lo)),x0=smcX(i0);
     if(y1-y0<1.5)return;
     ctx.fillStyle=fill;ctx.fillRect(x0,y0,padL+pw-x0,y1-y0);
