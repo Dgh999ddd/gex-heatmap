@@ -991,7 +991,7 @@ function drawChart(b){
       if(session(x)==='常规')return
       ctx.fillStyle=carbon?"rgba(255,255,255,0.04)":"rgba(0,0,0,0.035)"
       ctx.fillRect(padL+step*i,padT,step,ph)
-    })
+    });
     /* ICT killzones (ET minutes): Asia 19:00-24:00, London 02:00-05:00,
        NY AM 07:00-10:00, London Close 10:00-12:00, NY PM 13:30-16:00.
        Follows the timeframe: every visible bar is shaded by its own start
