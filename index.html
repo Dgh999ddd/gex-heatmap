@@ -1018,9 +1018,9 @@ function drawChart(b){
           if(!run)return;
           var x0=padL+step*run.i0,x1=padL+step*(run.i1+1);
           ctx.fillStyle=run.col;ctx.fillRect(x0,padT,x1-x0,ph);
-          if(x1-x0>=48){
-            ctx.fillStyle=carbon?'rgba(205,210,220,0.8)':'rgba(90,100,120,0.8)';
-            ctx.font='9px sans-serif';ctx.textAlign='left';
+          if(x1-x0>=28){
+            ctx.fillStyle=carbon?'rgba(205,210,220,0.85)':'rgba(90,100,120,0.85)';
+            ctx.font='10px sans-serif';ctx.textAlign='left';
             ctx.fillText(run.name,x0+4,padT+11);
           }
           run=null;
