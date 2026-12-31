@@ -992,39 +992,10 @@ function drawChart(b){
       ctx.fillStyle=carbon?"rgba(255,255,255,0.04)":"rgba(0,0,0,0.035)"
       ctx.fillRect(padL+step*i,padT,step,ph)
     })
-    /* ICT killzones (ET minutes): Asia 19:00-24:00, London 02:00-05:00,
-       NY AM 07:00-10:00, London Close 10:00-12:00, NY PM 13:30-16:00.
-       Painted after the night shading so a killzone tint wins where the
-       two overlap; each contiguous run gets one small label at the top. */
-    (function(){
-      function kz(min){
-        if(min>=1140)return['Asia',carbon?'rgba(120,140,170,0.10)':'rgba(90,110,150,0.07)'];
-        if(min>=120&&min<300)return['London',carbon?'rgba(90,170,160,0.10)':'rgba(60,140,130,0.07)'];
-        if(min>=420&&min<600)return['NY AM',carbon?'rgba(210,170,90,0.10)':'rgba(180,140,60,0.07)'];
-        if(min>=600&&min<720)return['London Close',carbon?'rgba(150,130,190,0.10)':'rgba(120,100,170,0.07)'];
-        if(min>=810&&min<960)return['NY PM',carbon?'rgba(110,170,120,0.10)':'rgba(80,150,90,0.07)'];
-        return null;
-      }
-      var run=null;
-      function flush(){
-        if(!run)return;
-        var x0=padL+step*run.i0,x1=padL+step*(run.i1+1);
-        ctx.fillStyle=run.col;ctx.fillRect(x0,padT,x1-x0,ph);
-        if(x1-x0>=48){
-          ctx.fillStyle=carbon?'rgba(205,210,220,0.8)':'rgba(90,100,120,0.8)';
-          ctx.font='9px sans-serif';ctx.textAlign='left';
-          ctx.fillText(run.name,x0+4,padT+11);
-        }
-        run=null;
-      }
-      bars.forEach(function(x,i){
-        var z=kz(x.minutes||0);
-        if(!z){flush();return}
-        if(run&&run.name===z[0]){run.i1=i;return}
-        flush();run={name:z[0],col:z[1],i0:i,i1:i};
-      });
-      flush();
-    })();
+    /* ICT killzones: TEMPORARILY REMOVED 2026-12-31 — the block threw
+       "bars.forEach is not a function" at drawChart:999 and blanked all
+       candles (everything after it never drew). Re-add only after the
+       root cause is understood; OTE + premium/discount (SMC-gated) stay. */
   }
   /* SMC overlay: order blocks + FVG boxes under the candles, BOS/CHoCH
      labels and EQH/EQL levels. Zones come from `full` so they survive
